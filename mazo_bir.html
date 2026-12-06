@@ -1494,7 +1494,11 @@ function drawSimDet(){
 // Acierto → aprobada (sale del repaso; recuperable con «Devolver» en Datos). Fallo → vuelve roja, mañana.
 // No cuenta en el cupo diario. En enero: pasada de comprobación de todas las retiradas.
 // (6-dic) En el último mes los intervalos no llegan a 12 días: ahí basta con 3 aciertos seguidos (Difícil cuenta).
-function promo(q,c){if(!(q&&c&&q.tipo!=='ficha'&&!c.aprob&&!c.lect&&!c.susp&&dif(c)===0&&(c.seen||0)>=4))return false;
+// (6-dic, de acuerdo con ella) Rentabilidad BAJA: promocionada con solo 2 vistas, la última acertada y sin roja ni naranja.
+// Las comprueba el examen de salida: si la falla, vuelve roja al mazo con las reglas normales.
+function promo(q,c){if(!(q&&c&&q.tipo!=='ficha'&&!c.aprob&&!c.lect&&!c.susp&&dif(c)===0))return false;
+  if(q.rent==='baja'&&(c.seen||0)>=2&&racha(c)>=1)return true;
+  if((c.seen||0)<4)return false;
   return (c.ult||0)>=12||(limit()<=30&&racha(c)>=3)}
 // En el examen final la lista son TODAS las que siguen en el mazo; el viernes, solo las falladas en el final.
 function promoList(){const m=modoFinal();

@@ -113,6 +113,8 @@ display:flex;align-items:center;justify-content:center;font-size:13px;font-weigh
 .wrongs h3{margin:0 0 7px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--red)}
 .wrongs p{margin:0 0 6px;font-size:14.5px;color:var(--red);padding-left:15px;text-indent:-15px}
 .wrongs p.cierta{color:var(--green);font-size:13px}
+.opt .onote{display:block;margin-top:6px;font-size:.8em;line-height:1.35;color:var(--red)}
+.opt .onote.cierta{color:var(--green)}
 .pill{display:inline-block;font-size:11.5px;color:var(--muted);background:var(--tile);border:1px solid var(--line);
 border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:1px}
 .grade{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -1535,12 +1537,17 @@ function salDraw(){
   }else{
     const ok=SAL.pick===q.correcta,fal=pideFalsa(q);
     // si piden la falsa: la falsa en rojo y las ciertas en verde (como en el repaso); tu elección, recuadrada
-    h+=q.opciones.map((o,k)=>'<button class="opt'+(fal?(k===q.correcta?' ko':' ok'):(k===q.correcta?' ok':(k===SAL.pick?' ko':'')))+'" disabled'+(k===SAL.pick?' style="outline:2px solid var(--navy2);outline-offset:2px"':'')+'><span class="k">'+(k+1)+'</span><span>'+o+'</span></button>').join('');
+    // (7-dic, petición suya) el comentario de cada opción va DENTRO de su opción, en letra más pequeña;
+    // se empareja por el número con que empieza cada línea de `mal`. Las que no casen, debajo como antes.
+    const nota={},resto=[];(q.mal||[]).forEach(p=>{const m=/^\s*(\d+)\s*[.)]\s*/.exec(p);const k=m?+m[1]-1:-1;
+      if(k>=0&&k<q.opciones.length&&!(k in nota))nota[k]={t:p.slice(m[0].length),c:esCierta(p,q)};else resto.push(p)});
+    h+=q.opciones.map((o,k)=>'<button class="opt'+(fal?(k===q.correcta?' ko':' ok'):(k===q.correcta?' ok':(k===SAL.pick?' ko':'')))+'" disabled'+(k===SAL.pick?' style="outline:2px solid var(--navy2);outline-offset:2px"':'')+'><span class="k">'+(k+1)+'</span><span>'+o+
+      (nota[k]?'<span class="onote'+(nota[k].c?' cierta':'')+'">'+negritas(nota[k].t)+'</span>':'')+'</span></button>').join('');
     h+='<p class="hint" style="margin:2px 0 8px">Opciones en su orden original'+(fal?' (en rojo, la falsa)':'')+'. Recuadrada, la que elegiste.</p>';
     h+='<div class="verdict '+(ok?'v-ok':'v-ko')+'">'+(ok?'✓ Acertada: sale del repaso (aprobada).':(modoFinal()==='final'?'✗ Fallada: la repasas el martes y el jueves.':modoFinal()==='retry'?'✗ Fallada.':'✗ Fallada: vuelve al mazo en rojo, mañana.'))+
       (fal?' La falsa era la '+(q.correcta+1)+'.':(ok?'':' La buena era la '+(q.correcta+1)+'.'))+'</div>';
     if(q.just&&q.just.length)h+='<div class="just"><h3>Idea clave</h3>'+q.just.map(p=>'<p>'+negritas(p)+'</p>').join('')+'</div>';
-    if(q.mal&&q.mal.length)h+='<div class="wrongs">'+q.mal.map(p=>'<p class="'+(esCierta(p,q)?'cierta':'')+'">'+negritas(p)+'</p>').join('')+'</div>';
+    if(resto.length)h+='<div class="wrongs">'+resto.map(p=>'<p class="'+(esCierta(p,q)?'cierta':'')+'">'+negritas(p)+'</p>').join('')+'</div>';
     nin.innerHTML='<button class="btn-main" onclick="salSig()">Siguiente</button>';nav.classList.remove('hide');
   }
   box.innerHTML=h;window.scrollTo(0,0);

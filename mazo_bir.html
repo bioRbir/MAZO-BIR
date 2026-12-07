@@ -1540,7 +1540,7 @@ function salDraw(){
     h+='<div class="verdict '+(ok?'v-ok':'v-ko')+'">'+(ok?'✓ Acertada: sale del repaso (aprobada).':(modoFinal()==='final'?'✗ Fallada: la repasas el martes y el jueves.':modoFinal()==='retry'?'✗ Fallada.':'✗ Fallada: vuelve al mazo en rojo, mañana.'))+
       (fal?' La falsa era la '+(q.correcta+1)+'.':(ok?'':' La buena era la '+(q.correcta+1)+'.'))+'</div>';
     if(q.just&&q.just.length)h+='<div class="just"><h3>Idea clave</h3>'+q.just.map(p=>'<p>'+negritas(p)+'</p>').join('')+'</div>';
-    if(!ok&&q.mal&&q.mal.length)h+='<div class="wrongs">'+q.mal.map(p=>'<p class="'+(esCierta(p,q)?'cierta':'')+'">'+negritas(p)+'</p>').join('')+'</div>';
+    if(q.mal&&q.mal.length)h+='<div class="wrongs">'+q.mal.map(p=>'<p class="'+(esCierta(p,q)?'cierta':'')+'">'+negritas(p)+'</p>').join('')+'</div>';
     nin.innerHTML='<button class="btn-main" onclick="salSig()">Siguiente</button>';nav.classList.remove('hide');
   }
   box.innerHTML=h;window.scrollTo(0,0);

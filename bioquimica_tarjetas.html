@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bioquímica · Tarjetas BIR</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;600;700&display=swap">
+<style>
+/* Página aparte del mazo: tarjetas reversibles de Bioquímica con su propio progreso. Misma paleta H-E que los juegos. */
+:root{
+  --slide:#F6F1F4; --slide-2:#FFFBFD; --ink:#2A1F33; --ink-soft:#6C5B78;
+  --hema:#4B2A72; --hema-soft:#7E5AA6; --eos:#D46A8B; --eos-deep:#B23A63;
+  --ok:#2C7A5C; --ok-bg:#E4F1EA; --bad:#B32B34; --bad-bg:#FBE7E7; --amber:#9A6B12; --amber-bg:#FBF1DC;
+  --line:rgba(75,42,114,.16); --line-2:rgba(75,42,114,.32);
+  --shadow:0 1px 0 rgba(75,42,114,.06), 0 8px 24px -16px rgba(75,42,114,.5);
+  --r:14px;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Karla",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--slide)}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;min-height:100vh;
+  background:radial-gradient(900px 500px at 0% 0%,rgba(212,106,139,.13),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(126,90,166,.14),transparent 60%),var(--slide);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--eos-deep)}
+h1{font-family:var(--serif);font-weight:700;font-size:2rem;line-height:1.05;margin:2px 0 4px;color:var(--hema);text-wrap:balance}
+.sub{margin:0;color:var(--ink-soft)}
+.ver{font-size:.72rem;letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase}
+.card{background:var(--slide-2);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px}
+h2{font-family:var(--serif);font-size:1.2rem;margin:0;color:var(--hema)}
+h3{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0;color:var(--ink-soft);display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 .mini{font:inherit;font-size:.72rem;letter-spacing:.06em;background:none;border:0;color:var(--hema);cursor:pointer;padding:2px 4px;text-transform:uppercase;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.9rem;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--slide-2);color:var(--ink);cursor:pointer}
+.chip small{font-weight:400;opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--hema);border-color:var(--hema);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-family:var(--serif);font-size:1.35rem;color:var(--hema);font-variant-numeric:tabular-nums}
+.stat span{font-size:.74rem;color:var(--ink-soft)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .b5{background:var(--ok)} .bar .b3{background:var(--hema-soft)} .bar .b1{background:var(--eos)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--ink-soft)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.btn{font:inherit;font-weight:700;border-radius:12px;padding:12px 16px;border:0;cursor:pointer;background:var(--hema);color:#fff;min-height:46px}
+.btn.eos{background:var(--eos-deep)}
+.btn.ghost{background:transparent;color:var(--hema);border:1px solid var(--line-2)}
+.btn.small{font-size:.85rem;padding:8px 12px;min-height:0}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>.btn{flex:1 1 160px}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.grade:focus-visible,summary:focus-visible{outline:3px solid var(--eos);outline-offset:2px}
+.warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.resume{background:var(--ok-bg);border:1px solid rgba(44,122,92,.3);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hint{font-size:.85rem;color:var(--ink-soft);margin:0}
+/* juego */
+#game{padding-bottom:120px}
+.top{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;font-size:.92rem;color:var(--ink-soft)}
+.top b{color:var(--ink)}
+.prog{flex:1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--hema-soft),var(--eos));width:0;transition:width .3s}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:.78rem}
+.tag{border-radius:999px;padding:3px 9px;background:rgba(75,42,114,.08);color:var(--hema);font-weight:700}
+.tag.bir{background:rgba(178,58,99,.1);color:var(--eos-deep)}
+.tag.lib{background:var(--amber-bg);color:var(--amber)}
+.tag.lv{background:transparent;border:1px solid var(--line-2);color:var(--ink-soft)}
+.scene{width:min(100%,440px);aspect-ratio:1/1;margin:4px auto 0;perspective:1200px}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1);cursor:pointer}
+.flip.on{transform:rotateY(180deg)}
+.flip.nt{transition:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 22px;gap:14px;box-shadow:var(--shadow),0 18px 40px -26px rgba(75,42,114,.55)}
+.face.front{background:#fff;border:1.5px solid var(--line-2)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#FFF7FA,#F3EAF7);border:1.5px solid var(--hema-soft)}
+.face .side{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--eos-deep);font-weight:700}
+.face .w{font-family:var(--serif);font-weight:700;font-size:clamp(1.5rem,7.2vw,2.3rem);line-height:1.15;margin:0;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+.face.back .w{color:var(--hema)}
+.face .tap{position:absolute;bottom:14px;left:0;right:0;font-size:.78rem;color:var(--ink-soft)}
+.face .corner{position:absolute;top:14px;right:16px;font-size:1.1rem;color:var(--line-2)}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to top,var(--slide) 70%,rgba(246,241,244,0));z-index:5}
+.dock .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.dock .btn{flex:1}
+.grade{font:inherit;font-weight:700;flex:1;border-radius:12px;padding:12px 6px;min-height:52px;cursor:pointer;border:1.5px solid;line-height:1.15}
+.grade small{display:block;font-weight:400;font-size:.72rem;opacity:.8}
+.grade.g1{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.grade.g2{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.grade.g3{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+.opt{font:inherit;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line-2);background:#fff;color:var(--ink);cursor:pointer;min-height:48px}
+.opt[aria-pressed="true"]{border-color:var(--hema);background:rgba(75,42,114,.07);box-shadow:inset 0 0 0 1px var(--hema)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt[disabled]{cursor:default}
+.dud{font:inherit;font-weight:700;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--amber);background:transparent;color:var(--amber);cursor:pointer;flex:0 0 auto}
+.dud[aria-pressed="true"]{background:var(--amber-bg);border-style:solid}
+.fb{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:.96rem}
+.fb.ok{background:var(--ok-bg);border-left:4px solid var(--ok)}
+.fb.mid{background:var(--amber-bg);border-left:4px solid var(--amber)}
+.fb.bad{background:var(--bad-bg);border-left:4px solid var(--bad)}
+.fb .t{font-family:var(--serif);font-weight:700;font-size:1.15rem}
+.fb p{margin:0}
+.fb .lvl{font-size:.82rem;color:var(--ink-soft)}
+.last{font-size:.8rem;color:var(--ink-soft);min-height:1.2em}
+/* final */
+.score{font-family:var(--serif);font-size:2.2rem;color:var(--hema);margin:0;font-variant-numeric:tabular-nums}
+.fails{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.fails li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.92rem}
+.fails .c{color:var(--ok);font-weight:700} .fails .m{color:var(--amber)} .fails .x{color:var(--bad)}
+.foot{font-size:.8rem;color:var(--ink-soft);text-align:center}
+@media(min-width:560px){.opts.two{grid-template-columns:1fr 1fr}.fc{min-height:240px;padding:28px 26px}.fc .q{font-size:1.7rem}.fc .a{font-size:1.6rem}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">BIR · Bioquímica · Tarjetas reversibles</div>
+    <h1>Bioquímica</h1>
+    <p class="sub">Relaciones rápidas: toca la tarjeta y se da la vuelta. Progreso propio, no toca el Mazo BIR.</p>
+    <div class="ver" id="ver"></div>
+  </header>
+
+  <!-- INICIO -->
+  <section id="home" class="wrap" style="gap:14px">
+    <div id="noStore" class="warn" hidden>Aquí no se puede guardar el progreso (vista previa). Juega igual, pero se perderá al cerrar.</div>
+    <div id="resume" class="resume" hidden><span><b>Tienes una ronda a medias</b> · <span id="resumeTxt"></span></span><button class="btn small" id="bResume">Continuar donde lo dejaste</button></div>
+
+    <div class="card">
+      <h3>Temas <button class="mini" id="bAllT">Todos</button></h3>
+      <div class="chips" id="fTemas"></div>
+      <p class="hint">El número es lo que llevas visto del tema.</p>
+      <h3>Prioridad</h3>
+      <div class="chips" id="fPrio"></div>
+      <div class="chips" id="fLib"></div>
+      <h3>Sentido</h3>
+      <div class="chips" id="fDir"></div>
+      <h3>Tamaño de la ronda</h3>
+      <div class="chips" id="fSize"></div>
+      <p class="hint" id="poolTxt"></p>
+      <div class="row"><button class="btn" id="bStart">Empezar ronda</button><button class="btn eos" id="bPend">Repasar mis fallos y dudas</button></div>
+    </div>
+
+    <div class="card">
+      <h3>Tu progreso</h3>
+      <div class="stats">
+        <div class="stat"><b id="sSeen">0</b><span>vistas</span></div>
+        <div class="stat"><b id="sDom">0</b><span>dominadas</span></div>
+        <div class="stat"><b id="sLast">–</b><span>últimas 20</span></div>
+        <div class="stat"><b id="sPend">0</b><span>pendientes</span></div>
+      </div>
+      <div class="bar" id="lvBar"></div>
+      <div class="legend"><span style="--c:var(--ok)">nivel 4-5 (dominada)</span><span style="--c:var(--hema-soft)">nivel 2-3</span><span style="--c:var(--eos)">nivel 1 (falla)</span><span style="--c:var(--line)">sin ver</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Pasarle las falladas a Claude</h3>
+      <p class="hint">«Copiar» y lo pegas en el chat. «Descargar» baja un .json (solo desde GitHub Pages).</p>
+      <div class="row"><button class="btn eos small" id="bCopyF">Copiar falladas</button><button class="btn ghost small" id="bDownF">Descargar falladas</button></div>
+      <textarea id="fOut" readonly hidden style="width:100%;min-height:120px;font:12px ui-monospace,monospace;border:1px solid var(--line-2);border-radius:10px;padding:8px"></textarea>
+      <div id="msgF" class="foot" hidden></div>
+    </div>
+
+    <div class="card">
+      <h3>Copia de seguridad</h3>
+      <div class="row"><button class="btn ghost small" id="bExport">Guardar copia</button><label class="btn ghost small" for="fImport" style="text-align:center">Restaurar copia</label><input type="file" id="fImport" accept=".json,application/json" hidden><button class="btn ghost small" id="bReset">Borrar progreso</button></div>
+      <div id="msg" class="foot" hidden></div>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="game" class="card" hidden>
+    <div class="top"><span><b id="gN">1</b> / <span id="gT">20</span></span><div class="prog"><i id="gP"></i></div><span>✓ <b id="gOk">0</b></span><button class="btn ghost small" id="bQuit">Salir</button></div>
+    <div class="meta" id="gMeta"></div>
+    <!-- modo tarjeta -->
+    <div class="scene">
+      <div class="flip" id="flip" role="button" tabindex="0" aria-label="Girar la tarjeta">
+        <div class="face front"><span class="corner">↻</span><div class="side" id="fSide"></div><p class="w" id="fW"></p><div class="tap">Toca para girar</div></div>
+        <div class="face back"><span class="corner">↻</span><div class="side" id="bSide"></div><p class="w" id="bW"></p><div class="tap">Toca para volver</div></div>
+      </div>
+    </div>
+    <div class="last" id="gLast"></div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="end" class="card" hidden>
+    <h2>Ronda terminada</h2>
+    <p class="score" id="eScore"></p>
+    <p id="eMsg" style="margin:0"></p>
+    <ul class="fails" id="eFails"></ul>
+    <div class="row"><button class="btn eos" id="bRetry">Repetir solo fallos y dudas</button><button class="btn ghost" id="bHome">Volver al inicio</button></div>
+  </section>
+
+  <p class="foot">Pares recortados de tu Excel «Bioquímica · Tarjetas reversibles» (solo relaciones directas). Marcas BIR/FIR y páginas, las de la tabla.</p>
+</div>
+
+<!-- barra fija de abajo durante la ronda -->
+<div class="dock" id="dock" hidden>
+  <div class="in" id="dShow"><button class="btn" id="bShow">Mostrar respuesta</button></div>
+  <div class="in" id="dGrade" hidden>
+    <button class="grade g1" id="g1">No lo sabía<small>1</small></button>
+    <button class="grade g2" id="g2">Dudé<small>2</small></button>
+    <button class="grade g3" id="g3">Lo sabía<small>3</small></button>
+  </div>
+</div>
+
+<script>
+const VERSION=2;
+const KEY='bioq_tarjetas_v1';
+const TEMAS=["Bioelementos", "Glúcidos", "Lípidos", "Proteínas", "Enzimas", "Vitaminas", "Bioenergética", "Glucosa", "Krebs", "Cadena respiratoria", "Pentosas fosfato", "Gluconeogénesis", "Glucógeno", "Hormonas", "Enfermedades glúcidos", "Lipoproteínas", "Lípidos metabolismo", "Lípidos enfermedades", "Aminoácidos", "Enfermedades aminoácidos", "Nucleótidos", "Bioquímica clínica"];
+// [id, ladoA, ladoB, prioridad 1 BIR / 2 FIR / 3 sin marca, marcas, nº tema, pág., soloAB 0/1, libreta 0/1]
+const RAW=[["bq001","Catión principal extracelular","Sodio",1,"BIR-1997; FIR-2004",0,"2",0,0],["bq002","Na⁺/K⁺-ATPasa","Saca 3 Na⁺, mete 2 K⁺",1,"BIR-2023",0,"2",0,0],["bq003","Pseudohiperpotasemia","Hemólisis in vitro",1,"BIR-1993; 2007; FIR-2010",0,"3",0,0],["bq004","Calcio unido a proteínas","40 % (albúmina)",1,"BIR-2007",0,"4",0,0],["bq006","Enfermedad de Wilson","Acúmulo de cobre",1,"BIR-2015; FIR-2012",0,"7",0,0],["bq007","Enfermedad de Menkes","Déficit de absorción de cobre",3,"—",0,"7",0,0],["bq008","Acrodermatitis enteropática","Zinc",1,"BIR-2000",0,"7",1,0],["bq009","Carboxipeptidasas A y B","Zinc",1,"BIR-1996",0,"7",1,0],["bq010","Ferritina","Reserva de hierro",1,"BIR-1993; 1997; 2002; FIR-2000",0,"8",0,0],["bq012","Déficit de cromo","Insulina funciona peor",3,"—",0,"—",0,1],["bq013","Anión intracelular principal","Fosfato",1,"BIR-2001 (ant.)",0,"ant. 1",0,0],["bq014","Superóxido dismutasa","Cu, Zn, Mn",1,"BIR-1996 (ant.)",0,"ant. 6",0,0],["bq016","Ferropenia","Ferritina baja, transferrina alta",1,"BIR-2007 (ant.)",0,"ant. 9",0,0],["bq017","Hemocromatosis hereditaria","Gen HFE",1,"BIR-2015 (ant.)",0,"ant. 9",0,0],["bq018","Oligoelementos (laboratorio)","Absorción atómica",1,"BIR-2007; 2008; 2011 (ant.)",0,"ant. 13",0,0],["bq019","Glucosa / fructosa","Aldohexosa / cetohexosa",1,"BIR-2018",1,"16",0,0],["bq020","Gliceraldehído / dihidroxiacetona","Aldotriosa / cetotriosa",1,"BIR-2014",1,"17",0,0],["bq024","Galactosa y glucosa","Epímeros en C-4",1,"BIR-2011",1,"18",0,0],["bq025","Manosa y glucosa","Epímeros en C-2",3,"—",1,"18",0,0],["bq027","Ácido aldónico","Gluconato",1,"BIR-1994",1,"20",0,0],["bq028","Manosa-6-fosfato","Destino lisosomal",1,"BIR-1997; 2020; 2021",1,"21",0,0],["bq029","NANA","Ácido siálico",1,"BIR-1994; 2003",1,"21",0,1],["bq030","D-ribulosa","Cetopentosa",1,"BIR-2009",1,"22",0,0],["bq031","D-ribosa","Aldopentosa del ARN",1,"BIR-2009",1,"22",0,0],["bq034","Lactosa","Galactosa + glucosa β(1→4)",1,"BIR-1996; 1998 (ant.)",1,"23",0,0],["bq035","Sacarosa","Glucosa + fructosa (no reductor)",1,"BIR-2017",1,"24",0,0],["bq036","Disacárido más abundante","Sacarosa",1,"BIR-2018",1,"24",1,0],["bq037","Amilosa","α(1→4) sin ramificar",1,"BIR-2018",1,"25",0,0],["bq038","Glucógeno","α(1→4) + ramas α(1→6)",1,"BIR-2011",1,"25",0,1],["bq040","Quitina","N-acetilglucosamina β(1→4)",1,"BIR-1996; 1999",1,"26",0,0],["bq041","Lisozima","Rompe NAM-NAG β(1→4)",1,"BIR-2017",1,"27",0,0],["bq043","Ácido hialurónico","Humor vítreo y líquido sinovial",1,"BIR-2003; 2007; FIR-2013",1,"28",0,0],["bq044","Heparina","Antitrombina III",1,"BIR-2021; FIR-2014",1,"28",0,0],["bq045","C anomérico aldosas / cetosas","C-1 / C-2",1,"BIR-2012 (ant.)",1,"ant. 19",0,0],["bq047","Queratán sulfato","Córnea",1,"BIR-2001 (ant.)",1,"ant. 28",0,0],["bq048","GAG no sulfatado","Ácido hialurónico",1,"BIR-2016 (ant.)",1,"ant. 28",0,0],["bq050","Ácido esteárico","C18:0",1,"BIR-1997; 1999; 2001; 2012",2,"33",0,1],["bq051","Ácidos grasos esenciales","Linoleico y α-linolénico",1,"BIR-1998; 2022",2,"34",0,0],["bq052","Precursor de eicosanoides","Ácido araquidónico",1,"BIR-2015; FIR-1999",2,"34",0,0],["bq054","Reserva energética más abundante","Triglicéridos",1,"BIR-2008; FIR-2010",2,"34",1,0],["bq056","Fosfoglicérido más sencillo","Ácido fosfatídico",1,"BIR-2003; 2007",2,"35",0,0],["bq057","Plasmalógenos","Enlace éter en C-1",1,"BIR-1994; 2018; FIR-2016",2,"36",0,1],["bq058","Fosfatidilinositol","IP3 + DAG",1,"BIR-1996; 2000; 2004",2,"36",0,0],["bq059","IP3","Libera Ca²⁺ del RE",1,"BIR-1998",2,"37",0,0],["bq060","Alcohol de los esfingolípidos","Esfingosina",1,"BIR-2018",2,"37",0,1],["bq061","Ceramida","Esfingosina + ácido graso",1,"BIR-1995; 2010",2,"37",0,0],["bq062","Esfingomielina","Ceramida + fosfocolina",1,"BIR-2002; 2017",2,"38",0,0],["bq063","Cerebrósidos","Ceramida + 1 azúcar",1,"BIR-2009",2,"38",0,0],["bq064","Globósidos","Ceramida + 2 o más azúcares",3,"—",2,"38",0,0],["bq065","Gangliósidos","Ceramida + ácido siálico",3,"—",2,"38",0,0],["bq066","Dolicol","N-glucosilación",1,"BIR-1996; 1999; 2004",2,"39, 63",0,0],["bq067","Colesterol","27 carbonos",1,"BIR-1994; 1999; 2004; 2006",2,"40",0,0],["bq069","5-lipooxigenasa","Leucotrienos",1,"BIR-1993; 1994; 1998",2,"44",0,0],["bq070","Escualeno → lanosterol","Síntesis de colesterol",1,"BIR-1996",2,"175",0,1],["bq071","Fosfolípido más abundante","Fosfatidilcolina (lecitina)",1,"BIR-2001 (ant.)",2,"ant. 35",0,0],["bq072","Cardiolipina","Membrana mitocondrial interna",1,"BIR-2019 (ant.)",2,"ant. 35",0,0],["bq074","Esfingosina deriva de","Serina + palmitoil-CoA",1,"BIR-2004 (ant.)",2,"ant. 37",0,1],["bq075","Isopreno","Unidad de 5 C",1,"BIR-1997 (ant.)",2,"ant. 38",0,0],["bq076","Ácidos biliares secundarios","Litocólico y desoxicólico",1,"BIR-1998 (ant.)",2,"ant. 40",0,0],["bq077","Cortisol antiinflamatorio","Lipocortina",1,"BIR-2016 (ant.)",2,"ant. 41",0,0],["bq078","Principal mineralocorticoide","Aldosterona",1,"BIR-1993 (ant.)",2,"ant. 41",0,0],["bq081","Aminoácidos ácidos","Glu y Asp",1,"BIR-2010",3,"46",0,0],["bq082","Aminoácidos básicos","His, Lys y Arg",1,"BIR-1995; 2008; 2009; 2013; 2014",3,"47",0,0],["bq083","Aminoácidos ramificados","Val, Leu e Ile",1,"BIR-2007",3,"46",0,0],["bq084","Aminoácidos azufrados","Met y Cys",1,"BIR-2001; 2010",3,"46",0,0],["bq085","Aminoácidos aromáticos","Trp, Tyr y Phe",1,"BIR-1994; 2015; FIR-2000",3,"46",0,0],["bq088","Dos carbonos asimétricos","Ile y Thr",3,"—",3,"—",0,1],["bq090","4-hidroxiprolina","Colágeno",1,"BIR-2000",3,"48",1,0],["bq091","Ornitina y citrulina","Ciclo de la urea",1,"BIR-2006",3,"48",1,0],["bq092","Homocisteína","Precursor de la cisteína",1,"BIR-1996",3,"48",0,0],["bq093","Punto isoeléctrico","Carga neta cero",1,"BIR-1998; 2009",3,"48",0,0],["bq096","Diagrama de Ramachandran","Ángulos φ y ψ",1,"BIR-2006",3,"51",0,0],["bq097","Glutatión","γ-Glu-Cys-Gly",1,"BIR-1994; 2000",3,"52",0,1],["bq102","Proteína más abundante del cuerpo","Colágeno",1,"BIR-2012; FIR-2004",3,"57",1,0],["bq104","Aminoácido más frecuente del colágeno","Glicina",1,"BIR-1994; 1995; 1996; 1997; 2005; 2012",3,"57",0,0],["bq105","Colágeno tipo II","Cartílago",1,"BIR-2023",3,"59",0,0],["bq106","Escorbuto","Vitamina C",1,"BIR-2016",3,"59, 106",0,0],["bq107","Osteogénesis imperfecta","Colágeno tipo I",1,"BIR-2018; FIR-2008",3,"59",0,0],["bq110","Método de Sanger","FDNB",1,"BIR-1998",3,"60",0,1],["bq111","Degradación de Edman","Fenilisotiocianato",1,"BIR-2000; 2001; 2002; 2020",3,"60",0,1],["bq112","Tripsina corta tras","Lys y Arg",1,"BIR-1996",3,"61",0,1],["bq113","β-mercaptoetanol","Rompe puentes disulfuro",1,"BIR-2010; 2015",3,"61",0,0],["bq114","Svedberg (S)","Sedimentación",1,"BIR-2000; 2006 (ant.)",3,"61",0,0],["bq115","SDS-PAGE","Separa por masa",1,"BIR-2021",3,"62",0,1],["bq116","Proteína más abundante del plasma","Albúmina",1,"BIR-1993; 2002; 2003; 2023",3,"63, 66",1,0],["bq117","Albúmina","Reactante de fase aguda negativo",1,"BIR-1995; FIR-2005; 2015",3,"67",0,1],["bq118","α-fetoproteína alta","Hepatocarcinoma",1,"BIR-2007",3,"67",1,0],["bq119","β2-microglobulina urinaria","Lesión tubular",1,"BIR-2023",3,"67",0,0],["bq120","Transferrina","Transporta 2 Fe³⁺",1,"BIR-1998; 2003; 2023; 2021 (ant.)",3,"68",0,0],["bq121","Factores de coagulación","Región β",1,"BIR-2000",3,"68",0,0],["bq122","Ig más abundante","IgG",1,"BIR-2007",3,"68",1,0],["bq123","ALA sintasa","Primera enzima del hemo",1,"BIR-1998",3,"70",0,0],["bq124","Porfirias","Síntesis del hemo",1,"BIR-2016; FIR-2011",3,"71",0,0],["bq125","Hemoglobina","α2β2",1,"BIR-2008",3,"73",0,0],["bq126","Grupo hemo","Protoporfirina IX + Fe²⁺",1,"BIR-1996",3,"73",0,0],["bq127","HbA1c","Hb glicada",1,"BIR-1995",3,"73",0,0],["bq128","HbF","α2γ2",1,"BIR-2018; 2022",3,"73",0,1],["bq129","His proximal F8","Se une al Fe del hemo",1,"BIR-1996; 2000; 2003",3,"73",0,1],["bq130","His distal E7","Estabiliza el O2",1,"BIR-2001; 2004",3,"73",0,1],["bq131","Efecto Bohr","↓pH baja la afinidad por O2",1,"BIR-2011; 2021",3,"74",0,1],["bq132","CO2 en la Hb","Carbamatos",1,"BIR-2012",3,"74",0,0],["bq133","2,3-BPG","Baja la afinidad de la Hb por O2",1,"BIR-1993; 2012; 2015; 2017",3,"74",0,1],["bq134","Mioglobina","Curva hiperbólica",1,"BIR-2009; 2014",3,"75",0,0],["bq136","Marcador más precoz de infarto","Mioglobina",1,"BIR-2007",3,"75",0,0],["bq137","Metahemoglobina","Hb con Fe³⁺",1,"BIR-1999",3,"75",0,0],["bq138","Citocromo P450 reductasa","Flavoproteína",1,"BIR-2003",3,"75",0,0],["bq139","Catalasa","Peroxisoma",1,"BIR-1995; 2017",3,"75",0,0],["bq140","Mosaico fluido","Singer y Nicolson",1,"BIR-2002; 2022",3,"75",0,0],["bq141","Espectrina","Citoesqueleto del hematíe",1,"BIR-2006; 2008",3,"77",0,0],["bq142","Cl⁻/HCO3⁻ del hematíe","Antiporte",1,"BIR-2001",3,"77",0,0],["bq144","Receptores acoplados a proteína G","7 hélices",1,"BIR-2018; 2022",3,"80",0,1],["bq145","Tirosina","Grupo fenol",1,"BIR-2002 (ant.)",3,"ant. 46",0,0],["bq147","Ciclo del γ-glutamilo","Meister",1,"BIR-2003 (ant.)",3,"ant. 51",0,0],["bq148","Experimento de Anfinsen","Secuencia → estructura 3D",1,"BIR-2018 (ant.)",3,"ant. 53",0,1],["bq152","Bromuro de cianógeno corta tras","Metionina",1,"BIR-1999 (ant.)",3,"ant. 60",0,1],["bq153","ALA sintasa condensa","Succinil-CoA + glicina",1,"BIR-1999 (ant.); FIR-2006",3,"ant. 69",0,0],["bq155","Desoxihemoglobina","Estado T",1,"BIR-2002 (ant.)",3,"ant. 72",0,0],["bq156","Talasemias","Cadenas de globina",1,"BIR-1995 (ant.); FIR-2017",3,"ant. 73",0,0],["bq158","Balsas lipídicas","Colesterol + esfingolípidos",1,"BIR-2021 (ant.)",3,"ant. 75",0,0],["bq159","Transportadores ABC","Expulsan fármacos",1,"BIR-2020 (ant.)",3,"ant. 77",0,0],["bq160","Gα","Ácido mirístico",1,"BIR-2006 (ant.)",3,"ant. 78",0,1],["bq161","Ribozimas","ARN catalítico",1,"BIR-2022",4,"81",0,0],["bq164","Oxidasas","Sin incorporar O",1,"BIR-2003",4,"82",0,0],["bq165","Liasas","Descarboxilasas, aldolasas",1,"BIR-1999; 2000; 2001",4,"82, 83",0,0],["bq166","Ligasas","Gastan ATP",1,"BIR-2001; 2002",4,"82, 83",0,0],["bq168","Poco sustrato","Cinética de primer orden",1,"BIR-2015",4,"85",0,0],["bq169","Enzima saturada","Orden cero",1,"BIR-2008; 2020 (ant.)",4,"85",0,1],["bq170","Km","[S] a Vmax/2",1,"BIR-2011; 2022; FIR-2019",4,"86",0,0],["bq171","Michaelis-Menten","Hipérbola",1,"BIR-2007",4,"86",0,0],["bq172","Lineweaver-Burk: abscisas","−1/Km",1,"BIR-1999",4,"87",0,1],["bq173","Lineweaver-Burk: ordenadas","1/Vmax",1,"BIR-1995; 1996; 1998 (ant.)",4,"87",0,1],["bq174","Inhibición competitiva","↑Km, Vmax igual",1,"BIR-1994; 2005; 2007; 2010; 2011",4,"88",0,1],["bq175","Inhibición acompetitiva","↓Km y ↓Vmax",1,"BIR-2016; 2017; FIR-2007",4,"88",0,1],["bq176","Inhibición no competitiva","Km igual, ↓Vmax",1,"BIR-2002",4,"88",0,1],["bq177","Actividad enzimática","NADH a 340 nm",1,"BIR-2007",4,"91",0,0],["bq178","Enzimas alostéricas","Curva sigmoidea",1,"BIR-2005; 2013; 2014; 1998; 2017 (ant.); FIR-2012; 2015",4,"92",0,0],["bq180","Modelo concertado","Monod-Wyman-Changeux",1,"BIR-2016; FIR-2009",4,"92",0,0],["bq182","Tríada de las serín-proteasas","Ser, His y Asp",1,"BIR-1999; 2003; 2004",4,"93",0,0],["bq183","CK-MM","Músculo esquelético",1,"BIR-1993",4,"96",0,0],["bq184","CK-MB","Corazón",1,"BIR-1997 (ant.)",4,"96",0,0],["bq185","Amilasa","Metaloenzima de Ca²⁺",1,"BIR-2021",4,"96",0,0],["bq187","Marcador más específico de infarto","Troponinas",1,"BIR-2019; 2020",4,"97",0,0],["bq188","Cistatina C","Filtración glomerular",1,"BIR-2021",4,"98",0,0],["bq189","Las enzimas estabilizan","Estado de transición",1,"BIR-2005; 2009 (ant.); FIR-2009; 2018",4,"ant. 79",0,0],["bq191","Cofactor / coenzima","Inorgánico / orgánica",1,"BIR-2000; 2005; 2013 (ant.)",4,"ant. 79",0,0],["bq192","Apoenzima","Parte proteica",1,"BIR-1994 (ant.)",4,"ant. 79",0,0],["bq194","Km alta","Menor afinidad",1,"BIR-2018 (ant.)",4,"ant. 84",0,0],["bq197","Inhibidores irreversibles","Unión covalente",1,"BIR-2008 (ant.)",4,"ant. 87",0,0],["bq198","Unidad internacional","1 µmol por minuto",1,"BIR-1993 (ant.)",4,"ant. 87",0,0],["bq199","Modificación reguladora principal","Fosforilación",1,"BIR-1993; 2007; 2011; 2018 (ant.)",4,"ant. 88",0,0],["bq200","Cooperatividad homotrópica","O2 en la hemoglobina",1,"BIR-2015 (ant.)",4,"ant. 89",0,0],["bq202","AST (GOT)","Citoplasma y mitocondria",1,"BIR-1993 (ant.)",4,"ant. 92",0,0],["bq203","Transaminasas altas","Daño hepatocelular",1,"BIR-2010 (ant.)",4,"ant. 92",0,1],["bq204","Creatina quinasa","Fosfocreatina",1,"BIR-2014 (ant.)",4,"ant. 93",0,0],["bq205","Troponinas: punto de corte","Percentil 99",1,"BIR-2020 (ant.)",4,"ant. 95",0,0],["bq206","Pantoténico (B5)","Coenzima A",1,"BIR-2017",5,"100",0,0],["bq207","Biotina","Carboxilasas",1,"BIR-2017",5,"102",0,0],["bq208","Avidina","Bloquea la biotina",1,"BIR-2008",5,"102",0,0],["bq209","Vitamina B12","Metionina sintasa",1,"BIR-2006",5,"103",0,0],["bq211","Ácido fólico","Hojas verdes",1,"BIR-2017",5,"104",0,0],["bq212","SAM","Grupos metilo",1,"BIR-2016",5,"106",0,0],["bq213","Vitamina C","Prolil y lisil hidroxilasa",1,"BIR-2000; 2016",5,"106",0,0],["bq214","Activación renal de la vitamina D","1α-hidroxilación",1,"BIR-1993",5,"108",0,0],["bq215","Tiamina (B1)","TPP",3,"—",5,"99",0,0],["bq216","Wernicke-Korsakoff","Déficit de tiamina",3,"—",5,"149",0,0],["bq217","NAD⁺ y NADP⁺","Niacina (B3)",1,"BIR-1998 (ant.)",5,"ant. 97",0,0],["bq219","Piridoxal fosfato (B6)","Transaminación",1,"BIR-1994 (ant.)",5,"ant. 99",0,0],["bq220","Absorción de B12","Íleon + factor intrínseco",1,"BIR-2003 (ant.)",5,"ant. 101",0,0],["bq221","Vitamina K","γ-carboxilación (II, VII, IX, X)",1,"BIR-2001; 2003 (ant.); FIR-2000; 2001",5,"ant. 107",0,0],["bq223","ΔG < 0","Exergónica",1,"BIR-2011; 2014",6,"112",0,0],["bq225","Escisión pirofosfatolítica","ATP → AMP + PPi",1,"BIR-2011",6,"113",0,0],["bq226","Fosfato de mayor energía","PEP",1,"BIR-2009; 2012 (ant.)",6,"—",0,1],["bq227","1 g glúcidos / 1 g lípidos","4 kcal / 9 kcal",1,"BIR-1999 (ant.)",6,"ant. 112",0,0],["bq228","Glucólisis","Embden-Meyerhof-Parnas",1,"BIR-1999",7,"115",0,0],["bq229","Glucólisis: dónde","Citosol",1,"BIR-1993",7,"115",1,0],["bq230","Hexoquinasa","La inhibe su producto",1,"BIR-1994; 2014; 2005 (ant.)",7,"115, 116",0,0],["bq231","Glucoquinasa","Hígado, Km alta",1,"BIR-1995; 2017",7,"117",0,0],["bq232","Fosfoglucosa isomerasa","Glucosa-6-P ⇄ fructosa-6-P",1,"BIR-2011; 2020",7,"116",0,0],["bq233","PFK-1","Paso limitante de la glucólisis",1,"BIR-2011",7,"116",0,0],["bq234","Activadores de la PFK-1","AMP y F-2,6-bisP",1,"BIR-2007; 2019",7,"117",1,0],["bq235","Aldolasa","F-1,6-bisP → G3P + DHAP",1,"BIR-2016",7,"116",0,0],["bq236","Gliceraldehído-3-P DH","1,3-BPG + NADH",1,"BIR-2011",7,"116",0,0],["bq237","Inhibe la G3P deshidrogenasa","Yodoacetato",3,"—",7,"116",0,1],["bq238","Fosfoglicerato quinasa","1,3-BPG → 3-PG + ATP",1,"BIR-1997; 2007",7,"116",0,0],["bq239","Fluoruro","Inhibe la enolasa",3,"—",7,"—",0,1],["bq240","Fructosa-2,6-bisfosfato","Activa la PFK-1",1,"BIR-2007; 2010; 2015",7,"117, 118",0,0],["bq241","Glucagón","↓ F-2,6-bisP",1,"BIR-2008; 2011",7,"118",0,0],["bq242","Activa la piruvato quinasa","F-1,6-bisP",1,"BIR-2002",7,"118",0,0],["bq243","Inhiben la piruvato quinasa","ATP y alanina",1,"BIR-1999",7,"118",0,0],["bq244","Efecto Pasteur","O2 frena la glucólisis",1,"BIR-2006",7,"119",0,0],["bq245","GLUT5","Fructosa",1,"BIR-2021",7,"120",0,1],["bq246","GLUT4","Insulina",3,"—",7,"120",0,1],["bq247","Fermentación láctica","Regenera NAD⁺",1,"BIR-1995; 2001; 2009; 2010; 2011",7,"120",0,0],["bq249","Destinos del piruvato","Lactato, alanina, acetil-CoA, OAA",1,"BIR-2003",7,"121",0,1],["bq250","Piruvato deshidrogenasa","Piruvato → acetil-CoA",1,"BIR-1995; 2010; 2014",7,"122",0,0],["bq251","Coenzimas de la piruvato DH","TPP, lipoato, CoA, FAD, NAD⁺",1,"BIR-2010; 1996; 2007 (ant.)",7,"124",0,0],["bq252","Déficit de piruvato quinasa","Anemia hemolítica",3,"—",7,"148",1,0],["bq253","Intermediario de la G3P DH","Tiohemiacetal",1,"BIR-2004 (ant.)",7,"ant. 113",0,0],["bq255","Piruvato quinasa","PEP → piruvato",1,"BIR-1995; 2008; 2012; 2015 (ant.)",7,"ant. 113",0,0],["bq256","Inhibidores de la PFK-1","ATP y citrato",1,"BIR-1994; 1996; 1999; 2000; 2001; 2018 (ant.)",7,"ant. 114",0,0],["bq257","Glucagón sobre la piruvato quinasa","La inhibe",1,"BIR-2005 (ant.); FIR-2014; 2015",7,"ant. 115",0,0],["bq258","Fermentación alcohólica","2 ATP",1,"BIR-2008; 2010; 2012 (ant.)",7,"ant. 118",0,0],["bq259","Alcohol deshidrogenasa","Acetaldehído",1,"BIR-2002; 2014 (ant.)",7,"ant. 118",0,1],["bq260","Dihidrolipoil DH (E3)","FAD",1,"BIR-2007 (ant.)",7,"ant. 119",0,0],["bq261","Inhiben la piruvato DH","ATP, acetil-CoA, NADH",1,"BIR-2013 (ant.); FIR-2011; 2018; 2021",7,"ant. 120",0,0],["bq263","Citrato sintasa","Acetil-CoA + OAA",1,"BIR-2003; 2011",8,"124",0,0],["bq264","Aconitasa","Fluorocitrato",1,"BIR-1993; 2001",8,"124",0,1],["bq265","Isocitrato DH","1.ª descarboxilación",1,"BIR-1996; 1999; 2000; 2004; 2007; 2011",8,"124",0,1],["bq266","Succinil-CoA","Tioéster de alta energía",1,"BIR-2010",8,"124",0,0],["bq267","Succinil-CoA sintetasa","GTP",1,"BIR-2008; 2011",8,"124",0,1],["bq268","Succinato deshidrogenasa","Complejo II",1,"BIR-2015",8,"124, 130",0,1],["bq269","Malonato","Inhibe la succinato DH",3,"—",8,"—",0,1],["bq270","Malato deshidrogenasa","Malato → oxalacetato",1,"BIR-2002; 2011",8,"124",0,0],["bq271","Redox del Krebs","3 NAD⁺ y 1 FAD",1,"BIR-2000",8,"124",0,0],["bq272","Reacciones anapleróticas","Reponen el Krebs",1,"BIR-2016",8,"125",0,0],["bq273","Anaplerótica principal","Piruvato carboxilasa",1,"BIR-2019",8,"125",0,0],["bq274","Propionato entra como","Succinil-CoA",1,"BIR-2022",8,"125",0,0],["bq275","Oxalacetato da","Aspartato",1,"BIR-2000",8,"125",0,0],["bq276","Ciclo del glioxilato","Plantas y bacterias",1,"BIR-2006; 2008; 2009",8,"127",0,0],["bq277","Enzimas del glioxilato","Isocitrato liasa, malato sintasa",1,"BIR-2016",8,"127",0,0],["bq278","No dan glucosa en vertebrados","Ácidos grasos",1,"BIR-2006; 2009; FIR-2000",8,"127",0,1],["bq279","Krebs anfibólico","Catabólico y anabólico",1,"BIR-2006; 2009 (ant.)",8,"ant. 122",0,0],["bq280","Membrana mitocondrial interna","Impermeable",1,"BIR-2023",9,"128",0,0],["bq281","Espacio intermembrana","Parecido al citosol",1,"BIR-2023",9,"128",0,0],["bq283","Ubiquinona","Coenzima Q",1,"BIR-1994; 1998; 2014",9,"129",0,0],["bq284","Complejo II","No bombea H⁺",1,"BIR-1996; 1998; 2017",9,"130",0,1],["bq285","Complejo III","Ubiquinol → citocromo c",1,"BIR-2001",9,"130",0,0],["bq286","Complejo IV","Cu, O2 → H2O",1,"BIR-2013",9,"130",0,1],["bq287","H⁺ por complejo I · II · III · IV","4 · 0 · 4 · 2",1,"BIR-2004 (ant.)",9,"—",0,1],["bq288","Teoría quimiosmótica","Mitchell",1,"BIR-1994; 2008; 2011; 2012; 2023",9,"129, 131",0,0],["bq289","Fuerza protón-motriz","Gradiente de H⁺",1,"BIR-2009; 2011",9,"129, 131",0,0],["bq291","ATP sintasa","Complejo V",1,"BIR-2012; 2023",9,"132",0,0],["bq292","F0","Canal de H⁺",1,"BIR-2005",9,"132",0,0],["bq293","Catálisis rotacional","ATP sintasa",1,"BIR-2014",9,"132",0,0],["bq294","Lanzadera del glicerol-3-P","FADH2",1,"BIR-2001",9,"134",0,0],["bq295","Rotenona y amital","Complejo I",1,"BIR-1993",9,"134",0,1],["bq296","Oligomicina","F0 de la ATP sintasa",1,"BIR-1999",9,"134",0,1],["bq297","Antimicina A","Complejo III",3,"—",9,"134",0,1],["bq298","Cianuro y CO","Complejo IV",3,"—",9,"134",0,1],["bq299","Termogenina (UCP-1)","Grasa parda",1,"BIR-2019",9,"134",0,0],["bq300","Desacoplantes","O2 sí, ATP no",1,"BIR-2000; 2007; 2009; 2011; 2014; 2015",9,"134",0,1],["bq301","Inhibidores de ATP sintasa","Se para el O2",1,"BIR-2000; 2007; 2008; 2009; 2014",9,"134",0,1],["bq302","ATP por glucosa","30-32",1,"BIR-2000; 2006; 2007; 2011",9,"135",0,0],["bq303","Citocromo c","Complejo III → IV",1,"BIR-2008 (ant.); FIR-2008",9,"ant. 126",0,1],["bq304","Complejo I","NADH → ubiquinona",1,"BIR-2004 (ant.)",9,"ant. 125",0,0],["bq305","NADH por glicerol-3-P","1,5 ATP",1,"BIR-2003 (ant.)",9,"ant. 130",0,0],["bq306","Pentosas fosfato: dónde","Citosol",1,"BIR-1994; 1995",10,"135",1,0],["bq307","Pentosas fosfato: para qué","NADPH y ribosa-5-P",1,"BIR-1993; 2005; 2009; 2011; 2013; 2015; 2017; 2022",10,"135",0,1],["bq309","Glucosa-6-P deshidrogenasa","Enzima clave de las pentosas",1,"BIR-1998; 2016 (ant.); FIR-2017",10,"135",0,1],["bq311","Transcetolasa","Pasa 2 C (TPP)",1,"BIR-2001; 2005",10,"137",0,0],["bq312","Transaldolasa","Pasa 3 C",1,"BIR-2003",10,"137",0,0],["bq314","Déficit de G6PD","Anemia hemolítica",3,"—",10,"148",1,0],["bq315","Pentosas fosfato y ATP","No producen ATP",1,"BIR-2016 (ant.)",10,"ant. 132",0,1],["bq318","Gluconeogénesis: dónde","Hígado y riñón",1,"BIR-2013; 2014",11,"138",0,0],["bq319","Piruvato carboxilasa","Biotina",1,"BIR-1998; 2013",11,"139",0,1],["bq320","PEP carboxiquinasa","Oxalacetato → PEP",1,"BIR-2004",11,"138",0,0],["bq321","Glucosa-6-fosfatasa","Retículo del hepatocito",1,"BIR-2010",11,"139",0,0],["bq323","Inhiben la FBPasa-1","AMP y F-2,6-bisP",1,"BIR-2007; 2019 (ant.)",11,"139",1,1],["bq324","Ciclo de Cori","Lactato → glucosa",1,"BIR-1995; 1999; 2008; 2013; 2015",11,"140",0,0],["bq325","Glicerol quinasa","Hígado",1,"BIR-2016",11,"140",1,0],["bq326","Aminoácidos glucogénicos principales","Alanina y glutamina",1,"BIR-2015",11,"141",0,0],["bq329","Músculo sin glucosa-6-fosfatasa","No da glucosa a la sangre",1,"BIR-2008 (ant.); FIR-2001",11,"ant. 136",0,0],["bq331","Aminoácidos que no dan glucosa","Leucina y lisina",1,"BIR-1998; 2001 (ant.)",11,"ant. 137",0,1],["bq333","Glucógeno fosforilasa","Glucosa-1-P",1,"BIR-2000; 2001; 2008",12,"141, 142",0,0],["bq335","Glucogenina","Cebadora del glucógeno",1,"BIR-2019",12,"145",0,0],["bq336","Fosforilasa b → a","Fosforilasa quinasa",1,"BIR-1994; 2006; 2007; 2010; 2015",12,"143",0,0],["bq338","Ca²⁺ muscular","Calmodulina → fosforilasa quinasa",1,"BIR-2005",12,"143",0,0],["bq339","AMP en el músculo","Activa la fosforilasa",1,"BIR-2004",12,"143",0,0],["bq341","Enzima desramificante","Rompe α(1→6)",1,"BIR-2003 (ant.)",12,"ant. 138",0,0],["bq342","Fosforilasa a","Fosforilada, activa",1,"BIR-2010 (ant.)",12,"ant. 139",0,0],["bq343","Glucagón","Gluconeogénesis y glucogenólisis",1,"BIR-2008; 2018",13,"146",0,0],["bq344","Insulina","Glucólisis y glucogenogénesis",1,"BIR-2016; 2021",13,"146",0,0],["bq345","Galactosemia clásica","Galactosa-1-P uridiltransferasa",2,"FIR-2001; 2008",14,"150",0,0],["bq346","Galactitol","Cataratas",1,"BIR-2023",14,"150",0,0],["bq347","Fructosuria esencial","Fructoquinasa",2,"FIR-2004",14,"150",0,0],["bq348","Intolerancia hereditaria a la fructosa","Aldolasa B",1,"BIR-2023; FIR-2000; 2005",14,"150",0,0],["bq349","Glucogenosis I (Von Gierke)","Glucosa-6-fosfatasa",1,"BIR-2012; FIR-2000; 2012; 2013",14,"151",0,0],["bq350","Glucogenosis II (Pompe)","Maltasa ácida lisosomal",3,"—",14,"151",0,0],["bq351","Glucogenosis III (Cori-Forbes)","Desramificante",1,"BIR-2012; FIR-2002; 2007; 2011",14,"151",0,0],["bq352","Glucogenosis IV (Andersen)","Ramificante",3,"—",14,"151",0,0],["bq353","Glucogenosis V (McArdle)","Fosforilasa MUSCULAR",3,"—",14,"151",0,0],["bq354","Glucogenosis VI (Hers)","Fosforilasa HEPÁTICA",3,"—",14,"152",0,0],["bq355","Glucogenosis VII (Tarui)","PFK muscular",3,"—",14,"151",0,0],["bq356","Glucogenosis 0","Glucógeno sintasa",3,"—",14,"152",0,0],["bq357","Neuropatía óptica de Leber","ADN mitocondrial",1,"BIR-2015",14,"152",0,0],["bq359","Hurler (MPS I)","α-L-iduronidasa",3,"—",14,"153",0,0],["bq360","Hunter (MPS II)","Iduronato sulfatasa",3,"—",14,"153, 154",0,0],["bq361","Sanfilippo (MPS III)","Heparán sulfato",3,"—",14,"153",0,0],["bq362","Morquio (MPS IV)","Queratán sulfato",3,"—",14,"153",0,0],["bq363","Sly (MPS VII)","β-glucuronidasa",3,"—",14,"153",0,0],["bq364","Favismo","Habas",1,"BIR-2007 (ant.); FIR-2002",14,"ant. 145",0,0],["bq365","Síndrome de Leigh","Encefalopatía necrotizante",1,"BIR-2014 (ant.)",14,"ant. 148",0,0],["bq366","Síndrome de Pearson","Deleciones del ADN mitocondrial",1,"BIR-2017 (ant.)",14,"ant. 148",0,0],["bq367","Maroteaux-Lamy (MPS VI)","Arilsulfatasa B",1,"BIR-2011 (ant.)",14,"ant. 149",0,0],["bq368","Quilomicrones","Apo B-48",1,"BIR-2001",15,"155",0,0],["bq369","Lipoproteína lipasa","Endotelio capilar",1,"BIR-1995",15,"156",0,0],["bq370","Apo B-100","Receptor de LDL",1,"BIR-1999",15,"156",1,0],["bq371","HDL naciente","Apo A-I",1,"BIR-1994; 1998; 2006; 2008",15,"158",0,0],["bq372","LCAT","Esterifica colesterol en la HDL",1,"BIR-1997",15,"158",0,0],["bq375","Lp(a) alta","Riesgo cardiovascular",1,"BIR-2004 (ant.); FIR-2021",15,"ant. 155",0,0],["bq376","Ácidos grasos libres","Albúmina",1,"BIR-2009",16,"160",1,0],["bq377","β-oxidación","Acetil-CoA",1,"BIR-2010; 2014",16,"160",0,0],["bq378","β-oxidación: dónde","Matriz mitocondrial",1,"BIR-2006",16,"160",0,0],["bq379","Carnitina","Acilos a la mitocondria",1,"BIR-2003; 2011; 2015; 2018",16,"161",0,0],["bq380","Inhibe la carnitina aciltransferasa I","Malonil-CoA",1,"BIR-2009; FIR-2014; 2021",16,"165",1,0],["bq381","Ácidos grasos insaturados","Isomerasa",1,"BIR-2009",16,"163",0,0],["bq382","Ácidos grasos impares","Propionil-CoA",1,"BIR-1994; 2002; FIR-2004",16,"164",0,0],["bq383","Propionil-CoA →","Metilmalonil-CoA → succinil-CoA",1,"BIR-1997",16,"164",0,0],["bq384","Cuerpos cetónicos","Acetoacetato, β-OH-butirato, acetona",1,"BIR-2000; 2006; 2009; 2010; 2013; 2019",16,"165",0,0],["bq385","Acetona","Descarboxilación del acetoacetato",1,"BIR-1996",16,"165",0,0],["bq386","Cetogénesis","Ayuno o diabetes",1,"BIR-2019",16,"165",0,0],["bq388","β-hidroxibutirato → acetoacetato","NADH",1,"BIR-2000",16,"166",0,0],["bq389","Síntesis de ácidos grasos: dónde","Citosol",1,"BIR-1994",16,"167",1,0],["bq390","Síntesis de ácidos grasos necesita","NADPH",1,"BIR-2021; 2022",16,"167",0,0],["bq391","ATP-citrato liasa","Acetil-CoA citosólico",1,"BIR-2000",16,"168",0,0],["bq392","Acetil-CoA carboxilasa","Malonil-CoA",1,"BIR-2009; 2011; 2012; 2013; 2021",16,"168",1,0],["bq393","ACP","4'-fosfopanteteína",1,"BIR-2015",16,"169",0,0],["bq394","Ácido fosfatídico","Precursor de triglicéridos",1,"BIR-2004",16,"172",0,0],["bq395","HMG-CoA reductasa","Mevalonato",1,"BIR-2015; 1993; 2001; 2007 (ant.)",16,"175",0,0],["bq397","Lipasa sensible a hormonas","Adipocito",1,"BIR-2011 (ant.); FIR-2010; 2011; 2012",16,"ant. 156",0,0],["bq398","No hace β-oxidación","Cerebro",1,"BIR-2000; 2006; 2009; 2010; 2012 (ant.)",16,"ant. 156",0,0],["bq400","Tiolasa","Libera acetil-CoA",1,"BIR-1999; 2006 (ant.)",16,"ant. 158",0,0],["bq401","Palmitato","106 ATP",1,"BIR-2006; 2010; 2012 (ant.)",16,"ant. 159",0,0],["bq402","Hace cuerpos cetónicos y no los usa","Hígado",1,"BIR-2017 (ant.); FIR-2005",16,"ant. 161",1,0],["bq403","Cerebro en ayuno prolongado","Cuerpos cetónicos",1,"BIR-2010; 2018 (ant.)",16,"ant. 162",0,0],["bq404","Acetil-CoA sale de la mitocondria como","Citrato",1,"BIR-2002 (ant.)",16,"ant. 163",0,0],["bq405","Producto de la ácido graso sintasa","Palmitato",1,"BIR-2011 (ant.)",16,"ant. 164",0,0],["bq406","ACAT","Colesterol intracelular",1,"BIR-2002 (ant.)",16,"ant. 172",0,0],["bq407","Hipercolesterolemia familiar","Receptor de LDL",1,"BIR-2023; FIR-2002",17,"179",1,0],["bq408","Hiperlipoproteinemia tipo I","LPL o apo C-II",2,"FIR-2004; 2009",17,"179",0,0],["bq409","Hiperlipoproteinemia tipo III","Apo E2",2,"FIR-2007",17,"179",0,0],["bq410","Hiperlipoproteinemia tipo IV","VLDL",1,"BIR-2007",17,"179",0,0],["bq411","Abetalipoproteinemia","Sin apo B",3,"—",17,"180",0,0],["bq412","Enfermedad de Tangier","Sin HDL",2,"FIR-2000; 2006",17,"180",0,0],["bq413","Déficit de MCAD","Hipoglucemia hipocetósica",2,"FIR-2020",17,"180",0,0],["bq414","Enfermedad de Refsum","Ácido fitánico",2,"FIR-2006",17,"180",0,0],["bq415","Síndrome de Zellweger","Peroxisomas",3,"—",17,"180",0,0],["bq416","Dipalmitoil-lecitina","Surfactante",1,"BIR-2021; 1995; 2018 (ant.); FIR-2010",17,"180",0,0],["bq417","Esfingolipidosis ligada al X","Fabry",1,"BIR-2000; 2017",17,"180",0,0],["bq418","Tay-Sachs","Hexosaminidasa A (GM2)",1,"BIR-2005; 2018; FIR-2003; 2006; 2009; 2011",17,"180",0,0],["bq419","Sandhoff","Hexosaminidasas A y B",3,"—",17,"180",0,0],["bq420","Fabry","α-galactosidasa",2,"FIR-2004; 2008",17,"180",0,0],["bq421","Gaucher","Glucocerebrosidasa",3,"—",17,"180",0,0],["bq422","Niemann-Pick","Esfingomielinasa",2,"FIR-2000; 2004; 2005; 2006",17,"180",0,0],["bq423","Farber","Ceramidasa",1,"BIR-2023",17,"180",0,0],["bq424","Krabbe","Galactosilceramidasa",2,"FIR-2009",17,"180",0,0],["bq425","Tesaurismosis","Depósito lisosomal",1,"BIR-2002 (ant.)",17,"ant. 177",0,0],["bq426","Cetogénicos puros","Leu y Lys",1,"BIR-2010; 2014; FIR-2021",18,"183",0,1],["bq427","Transaminasas","Piridoxal fosfato",1,"BIR-2000; 2005; 2010; 1993; 2009; 2011; 2012; 2017 (ant.)",18,"183",0,0],["bq428","Eliminación del amonio","Ciclo de la urea",1,"BIR-1993; 2022",18,"184, 186",1,0],["bq429","Ureotélicos","Arginasa",1,"BIR-2016",18,"186",0,0],["bq431","Carbamoil-P sintetasa I","Primer paso de la urea",1,"BIR-2017",18,"186",0,0],["bq432","Activa la carbamoil-P sintetasa I","N-acetilglutamato",1,"BIR-1995; FIR-2010",18,"187",0,0],["bq433","Ornitina transcarbamilasa","Ornitina → citrulina",1,"BIR-2006",18,"186",0,0],["bq434","Argininosuccinato sintetasa","Citrulina + aspartato",1,"BIR-2001; 2016; 2018; 1998 (ant.)",18,"186",0,0],["bq435","Argininosuccinato liasa","Arginina + fumarato",1,"BIR-2005; 2011; 2013",18,"186",0,0],["bq437","Urea ligada al X","Ornitina transcarbamilasa",2,"FIR-2003; 2005; 2019",18,"198, 199",0,0],["bq438","Amonio en bacterias","Glutamina sintetasa",1,"BIR-2000",18,"190",0,0],["bq439","Arginina","Óxido nítrico",1,"BIR-2001; 2004",18,"190",0,0],["bq440","Triptófano","Serotonina",1,"BIR-2002; 2017",18,"193",0,0],["bq441","Fenilalanina hidroxilasa","Tetrahidrobiopterina",1,"BIR-1994; 2001; 2005; 2012; 2014; 2017",18,"193, 194",0,0],["bq442","Tirosina","Catecolaminas",1,"BIR-1995; 2001; 2004",18,"193",0,0],["bq443","Ciclo de Cahill","Glucosa-alanina",1,"BIR-2015 (ant.)",18,"ant. 180",0,0],["bq445","Arginasa","Urea + ornitina",1,"BIR-1995; 2014; 2016 (ant.)",18,"ant. 182",0,0],["bq446","Óxido nítrico sintasa","Arginina → NO + citrulina",1,"BIR-2005 (ant.)",18,"ant. 185",0,0],["bq447","Betaína","Donador de metilos",1,"BIR-2004 (ant.)",18,"ant. 186",0,0],["bq448","Tetrahidrobiopterina","Deriva del GTP",1,"BIR-2001; 2003 (ant.)",18,"ant. 188",0,0],["bq449","Fenilcetonuria","Fenilalanina hidroxilasa",1,"BIR-1997; 2001; 2017; FIR-2016",19,"194",0,0],["bq450","Fenilcetonuria","Poca melanina",2,"FIR-2020",19,"195",0,0],["bq451","Tirosinemia I","Fumarilacetoacetato hidrolasa",3,"—",19,"195, 199",0,0],["bq452","Tirosinemia II","Tirosina aminotransferasa",3,"—",19,"195, 199",0,0],["bq453","Tirosinemia III","p-hidroxifenilpiruvato dioxigenasa",3,"—",19,"195, 199",0,0],["bq454","Alcaptonuria","Homogentisato oxidasa",1,"BIR-2015 (ant.)",19,"195, 199",0,0],["bq455","Albinismo","Tirosinasa",2,"FIR-2003; 2006; 2009",19,"195",0,0],["bq456","Homocistinuria","Cistationina β-sintasa",2,"FIR-2002; 2007",19,"196",0,0],["bq457","Jarabe de arce","Cetoácidos ramificados (Leu, Ile, Val)",2,"FIR-2004; 2007",19,"197",0,0],["bq458","Acidemia metilmalónica","Metilmalonil-CoA mutasa",3,"—",19,"197",0,0],["bq459","Acidemia propiónica","Propionil-CoA carboxilasa",1,"BIR-2003",19,"197",0,0],["bq460","Acidemia isovalérica","Isovaleril-CoA DH",3,"—",19,"197",0,0],["bq461","Hiperglicinemia no cetósica","Degradación de la glicina",3,"—",19,"197",0,0],["bq462","Histidinemia","Histidasa",3,"—",19,"198",0,0],["bq463","Enfermedad de Hartnup","Aminoácidos neutros → pelagra",3,"—",19,"194, 199",0,0],["bq465","Timidilato sintasa","dUMP → dTMP",1,"BIR-1998; 2021; 2001 (ant.)",20,"203",0,0],["bq466","Glutamina-PRPP amidotransferasa","Paso limitante de purinas",1,"BIR-1998; 2004",20,"204",0,0],["bq467","Purina nucleósido fosforilasa","Inosina → hipoxantina",1,"BIR-1995",20,"207",0,0],["bq468","Lisis tumoral","Hiperuricemia, hiperpotasemia",1,"BIR-2022",20,"207",0,0],["bq469","Alopurinol","Xantina oxidasa",3,"—",20,"207",0,0],["bq470","Lesch-Nyhan","HGPRT",1,"BIR-2007",20,"208",0,0],["bq471","Déficit de adenosina desaminasa","SCID",2,"FIR-2008",20,"208",0,0],["bq472","Aciduria orótica","UMP sintasa",2,"FIR-2006; 2008; 2013",20,"208",0,0],["bq473","IMP","Precursor de AMP y GMP",1,"BIR-1997 (ant.)",20,"ant. 195",0,0],["bq474","Carbamoil-P sintetasa II","Pirimidinas",1,"BIR-2017 (ant.)",20,"ant. 196",0,0],["bq475","5-fluorouracilo","Timidilato sintasa",1,"BIR-2011 (ant.)",20,"ant. 198",0,0],["bq476","Metotrexato","Dihidrofolato reductasa",1,"BIR-2018 (ant.)",20,"ant. 198",0,0],["bq477","Final de las purinas","Ácido úrico",1,"BIR-2016 (ant.)",20,"ant. 201",1,0],["bq478","APRT","Recuperación de adenina",1,"BIR-2019 (ant.); FIR-2005; 2008; 2009; 2011",20,"ant. 203",0,0],["bq479","Suero","Plasma sin fibrinógeno",1,"BIR-2018; FIR-2001",21,"ant. 205",0,0],["bq480","Tubo azul","Citrato: coagulación",3,"—",21,"ant. 205",0,1],["bq481","Tubo morado","EDTA: hemograma",3,"—",21,"ant. 205",0,1],["bq482","Tubo verde","Heparina: bioquímica",3,"—",21,"ant. 205",0,1],["bq483","Nitrogenado no proteico principal","Urea",1,"BIR-1993",21,"ant. 208",0,0],["bq484","Creatinina","Anhídrido de la creatina",1,"BIR-1994; 2014",21,"ant. 209",0,0],["bq486","Creatinina","Función glomerular",1,"BIR-2020",21,"ant. 210",0,0],["bq487","Glucemia basal de diabetes","≥ 126 mg/dL",1,"BIR-2019",21,"ant. 210",0,1],["bq488","Prediabetes (glucemia basal)","100-125 mg/dL",1,"BIR-2020",21,"ant. 210",0,1],["bq489","SOG a las 2 h de diabetes","≥ 200 mg/dL",3,"—",21,"ant. 210",0,1],["bq490","HbA1c de diabetes","≥ 6,5 %",3,"—",21,"ant. 211",0,1],["bq491","Glucosa en la HbA1c","Valina N-terminal β",1,"BIR-2007",21,"ant. 211",0,0],["bq492","HbA1c refleja","3 meses",1,"BIR-1997",21,"ant. 211",0,0],["bq493","Glicerol como aditivo","Falso ↑ triglicéridos",1,"BIR-2019",21,"ant. 212",0,0],["bq494","UDP-glucuronil transferasa","Conjuga la bilirrubina",1,"BIR-1993; 1997",21,"ant. 212",0,0],["bq495","Hiperbilirrubinemia no conjugada más frecuente","Ictericia neonatal",1,"BIR-2021",21,"ant. 213",0,0],["bq496","Ictericia hemolítica","Bilirrubina no conjugada",1,"BIR-2002; 2007",21,"ant. 213",0,0],["bq497","Células más abundantes de la sangre","Eritrocitos",1,"BIR-1997",21,"ant. 215",1,0],["bq498","Tinción de Perls","Hierro",2,"FIR-2007",21,"ant. 216",0,0],["bq499","Tinción PAS","Glucógeno",1,"BIR-2016",21,"ant. 216",0,0],["bq500","Sangre oculta en heces","Inmunoquímico",1,"BIR-2020",21,"ant. 218",0,0],["bq501","Proteinuria ortostática","Sube de pie",1,"BIR-2021",21,"ant. 220",0,0],["bq502","Nefropatía diabética","Albuminuria > 30 mg/día",1,"BIR-2021",21,"ant. 221",0,0],["bq504","Cálculo urinario más frecuente","Oxalato cálcico",1,"BIR-2004; 2009",21,"ant. 225",0,1],["bq505","Cristal en «sobre de carta»","Oxalato cálcico dihidratado",3,"—",21,"ant. 224",0,1],["bq506","Cristal en «tapa de ataúd»","Estruvita",3,"—",21,"ant. 224",0,1],["bq507","Cristales hexagonales","Cistina",3,"—",21,"ant. 224",0,1],["bq508","Oxalato cálcico monohidratado","Etilenglicol",3,"—",21,"ant. 224",0,1],["bq509","Cristales en orina ácida","Ácido úrico",3,"—",21,"ant. 224",1,1],["bq510","Cristales en orina alcalina","Fosfatos",3,"—",21,"ant. 224",0,1],["bq511","Alzheimer en LCR","↓ β-amiloide, ↑ Tau",1,"BIR-2020",21,"ant. 226",0,0],["bq513","Gota","Urato: birrefringencia negativa",1,"BIR-2021",21,"ant. 228",0,1],["bq514","Condrocalcinosis","Pirofosfato: birrefringencia positiva",1,"BIR-2021",21,"ant. 228",0,1],["bq515","Volumen normal del semen","1,5-7 mL",1,"BIR-2020",21,"ant. 229",0,0],["bq516","Fibrosis quística","CFTR",2,"FIR-2018",21,"ant. 230",0,0],["bq517","Fosfatasa alcalina ósea","FORMACIÓN de hueso",1,"BIR-2019",21,"ant. 231",0,1],["bq518","Piridinolina","RESORCIÓN ósea",2,"FIR-2021",21,"ant. 231",0,0],["bq519","TRAP 5b","Osteoclastos",1,"BIR-2021",21,"ant. 231",0,1],["bq520","Marcadores muy específicos","β-HCG y calcitonina",1,"BIR-2019",21,"ant. 231",0,0],["bq521","Marcadores tumorales","Seguimiento, no cribado",3,"—",21,"ant. 231",0,1],["bq522","α-fetoproteína","Hepatocarcinoma",1,"BIR-1993; 2019; FIR-2001; 2011",21,"ant. 232",1,0],["bq523","AFP materna alta","Tubo neural",2,"FIR-1999",21,"ant. 232",0,0],["bq524","β-HCG","Trofoblásticos y germinales",1,"BIR-2019",21,"ant. 232",0,0],["bq525","CA-125","Ovario",2,"FIR-2018",21,"ant. 232",0,0],["bq526","HE4","Ovario no mucinoso",1,"BIR-2020",21,"ant. 232",0,0],["bq527","Algoritmo ROMA","CA-125 + HE4",1,"BIR-2019",21,"ant. 232",0,0],["bq528","CEA","Colorrectal",3,"—",21,"ant. 232",0,0],["bq529","CA-19.9","Páncreas",3,"—",21,"ant. 232",0,0],["bq530","Enolasa neuroespecífica","Microcítico de pulmón",1,"BIR-2019",21,"ant. 233",1,0],["bq531","PSA","Próstata",1,"BIR-2010; FIR-2010",21,"ant. 233",0,0],["bq532","PSA libre/total bajo","Carcinoma de próstata",3,"—",21,"ant. 233",0,0],["bq533","CA-15.3","Mama",1,"BIR-2008",21,"ant. 233",0,0],["bq534","Calcitonina","Medular de tiroides",1,"BIR-2019",21,"ant. 233",0,0],["bq535","Tiroglobulina","Diferenciado de tiroides",1,"BIR-2020; 2021",21,"ant. 233",0,0],["bq537","Proteína S-100","Melanoma",3,"—",21,"ant. 234",0,0],["bq538","CYFRA 21-1","Pulmón no microcítico",3,"—",21,"ant. 234",0,0],["bq539","ProGRP","Microcítico de pulmón",3,"—",21,"ant. 234",1,0],["bq540","ADN tumoral circulante","Biopsia líquida",1,"BIR-2020",21,"ant. 234",0,0],["bq541","Troponina I","La más específica del infarto",3,"—",21,"—",0,1],["bq542","Troponina T","Dura 7-10 días",3,"—",21,"—",0,1],["bq543","NT-proBNP","Insuficiencia cardiaca",3,"—",21,"—",0,1]];
+const CARDS=RAW.map(r=>({id:r[0],a:r[1],b:r[2],p:r[3],m:r[4],t:r[5],pg:r[6],solo:!!r[7],lib:!!r[8]}));
+CARDS.forEach(c=>{const bir=(c.m.split(/FIR/)[0].match(/(19|20)\d\d/g)||[]);c.nb=bir.length});
+const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const PRIO={1:'BIR',2:'FIR',3:'Sin marca'};
+const DIRS={mix:'Al azar',ab:'Cara A primero',ba:'Cara B primero'};
+const W={1:100,2:62,3:36,4:18,5:8};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- almacenamiento ----------
+let canStore=true;
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){canStore=false}
+function blank(){return{v:VERSION,items:{},hist:[],log:[],round:null,prefs:{temas:TEMAS.map((_,i)=>i),prio:[1,2,3],lib:false,dir:'mix',size:20}}}
+function migrate(s){
+  if(!s||typeof s!=='object')return null;
+  const b=blank();
+  s.items=s.items||{};s.hist=Array.isArray(s.hist)?s.hist:[];s.log=Array.isArray(s.log)?s.log:[];
+  s.prefs=Object.assign(b.prefs,s.prefs||{});
+  if(!('round' in s))s.round=null;
+  s.v=VERSION;return s;
+}
+function load(){let s=null;if(canStore){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){s=null}}return migrate(s)||blank()}
+let S=load();
+function save(){if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function st(id){return S.items[id]||(S.items[id]={lvl:1,s:0,e:0,d:0,last:0,bad:false,dud:false,pend:[]})}
+
+// ---------- rondas ----------
+function inFilter(c){const p=S.prefs;return p.temas.includes(c.t)&&p.prio.includes(c.p)&&(!p.lib||c.lib)}
+function dirsFor(c){const d=S.prefs.dir;if(c.solo)return d==='ba'?[]:['ab'];return d==='mix'?['ab','ba']:[d]}
+function pool(){return CARDS.filter(c=>inFilter(c)&&dirsFor(c).length)}
+function weight(c){
+  const s=S.items[c.id];
+  if(!s||!s.s)return 45+(c.p===1?10:c.p===2?4:0)+Math.min(c.nb,5)*2+Math.random()*12; // nuevas: antes las BIR y las que más han caído
+  let w=W[s.lvl]||8;if(s.bad)w+=40;if(s.dud)w+=25;
+  w+=Math.min(30,(Date.now()-s.last)/864e5*3);return w+Math.random()*12;
+}
+function buildRound(){
+  const pl=pool();if(!pl.length)return null;
+  const size=S.prefs.size==='all'?pl.length:Math.min(+S.prefs.size,pl.length);
+  return shuffle(pl.map(c=>({c,w:weight(c)})).sort((x,y)=>y.w-x.w).slice(0,size).map(({c})=>{
+    const ds=dirsFor(c);const pend=(S.items[c.id]?.pend||[]).filter(d=>ds.includes(d));
+    return{id:c.id,d:pend.length?pend[0]:ds[Math.floor(Math.random()*ds.length)]}}));
+}
+function pendRound(){
+  const qs=[];for(const [id,s] of Object.entries(S.items)){const c=byId[id];if(!c||!inFilter(c))continue;(s.pend||[]).forEach(d=>{if(d==='ab'||!c.solo)qs.push({id,d})})}
+  return shuffle(qs);
+}
+
+// ---------- inicio ----------
+function show(w){['home','game','end'].forEach(x=>$(x).hidden=x!==w);$('dock').hidden=w!=='game';window.scrollTo(0,0)}
+function chips(el,items,isOn,onClick){el.innerHTML='';items.forEach(([k,l,extra])=>{const b=document.createElement('button');b.className='chip';b.innerHTML=esc(l)+(extra?`<small>${esc(extra)}</small>`:'');b.setAttribute('aria-pressed',isOn(k));b.onclick=()=>{onClick(k);save();renderHome()};el.appendChild(b)})}
+function renderHome(){
+  $('ver').textContent=`Versión ${VERSION} · ${CARDS.length} tarjetas · ${TEMAS.length} temas`;
+  $('noStore').hidden=canStore;
+  const p=S.prefs;
+  const seenIn=t=>CARDS.filter(c=>c.t===t&&S.items[c.id]?.s).length;
+  chips($('fTemas'),TEMAS.map((n,i)=>{const tot=CARDS.filter(c=>c.t===i).length;return[i,n,`${seenIn(i)}/${tot}`]}),k=>p.temas.includes(k),k=>{p.temas=p.temas.includes(k)?p.temas.filter(x=>x!==k):[...p.temas,k].sort((a,b)=>a-b);if(!p.temas.length)p.temas=[k]});
+  const allOn=p.temas.length===TEMAS.length;$('bAllT').textContent=allOn?'Ninguno':'Todos';
+  $('bAllT').onclick=()=>{p.temas=allOn?[]:TEMAS.map((_,i)=>i);if(!p.temas.length)p.temas=[0];save();renderHome()};
+  chips($('fPrio'),[1,2,3].map(k=>[k,PRIO[k],String(CARDS.filter(c=>c.p===k).length)]),k=>p.prio.includes(k),k=>{p.prio=p.prio.includes(k)?p.prio.filter(x=>x!==k):[...p.prio,k];if(!p.prio.length)p.prio=[k]});
+  chips($('fLib'),[['lib','📒 Solo las de mi libreta',String(CARDS.filter(c=>c.lib).length)]],()=>p.lib,()=>{p.lib=!p.lib});
+  chips($('fDir'),Object.entries(DIRS),k=>p.dir===k,k=>{p.dir=k});
+  chips($('fSize'),[[10,'10'],[20,'20'],[30,'30'],['all','Todas']],k=>String(p.size)===String(k),k=>{p.size=k});
+  const pl=pool();const nNew=pl.filter(c=>!S.items[c.id]?.s).length;
+  $('poolTxt').textContent=`Con estos filtros: ${pl.length} tarjetas (${nNew} sin ver).`;$('bStart').disabled=!pl.length;
+  const its=CARDS.map(c=>S.items[c.id]).filter(s=>s&&s.s);
+  $('sSeen').textContent=`${its.length}/${CARDS.length}`;
+  const dom=its.filter(s=>s.lvl>=4&&!s.bad).length;$('sDom').textContent=dom;
+  $('sLast').textContent=S.hist.length?Math.round(100*S.hist.filter(Boolean).length/S.hist.length)+' %':'–';
+  const np=pendRound().length;$('sPend').textContent=np;$('bPend').disabled=!np;
+  $('bPend').textContent=np?`Repasar mis fallos y dudas (${np})`:'Repasar mis fallos y dudas';
+  const n5=dom,n1=its.filter(s=>s.lvl===1||s.bad).length,n3=its.length-n5-n1,T=CARDS.length;
+  $('lvBar').innerHTML=`<i class="b5" style="width:${100*n5/T}%"></i><i class="b3" style="width:${100*n3/T}%"></i><i class="b1" style="width:${100*n1/T}%"></i>`;
+  const r=S.round;const hasR=r&&r.i<r.qs.length;$('resume').hidden=!hasR;
+  if(hasR)$('resumeTxt').textContent=`vas por la ${r.i+1} de ${r.qs.length}`;
+}
+
+// ---------- juego ----------
+let cur=null,revealed=false,sel=null,dud=false,answered=false;
+function startRound(qs,label){if(!qs||!qs.length)return;S.round={qs,i:0,res:[],label:label||'ronda'};save();show('game');$('gLast').textContent='';ask()}
+function sides(c,d){return d==='ab'?{q:c.a,a:c.b}:{q:c.b,a:c.a}}
+function metaHTML(c){
+  const s=S.items[c.id];
+  return `<span class="tag">${esc(TEMAS[c.t])} · pág. ${esc(c.pg)}</span>`+
+    (c.m&&c.m!=='—'?`<span class="tag bir">${esc(c.m)}</span>`:`<span class="tag lv">sin marca</span>`)+
+    (c.lib?'<span class="tag lib">📒 libreta</span>':'')+
+    (s&&s.s?`<span class="tag lv">nivel ${s.lvl}</span>`:'<span class="tag lv">nueva</span>');
+}
+function ask(){
+  const r=S.round;if(r.i>=r.qs.length)return finish();
+  const {id,d}=r.qs[r.i];const c=byId[id];if(!c){r.i++;save();return ask()}
+  cur={c,d,...sides(c,d)};revealed=false;sel=null;dud=false;answered=false;
+  $('gN').textContent=r.i+1;$('gT').textContent=r.qs.length;$('gOk').textContent=r.res.filter(x=>x.g===3).length;
+  $('gP').style.width=(100*r.i/r.qs.length)+'%';
+  $('gMeta').innerHTML=metaHTML(c);
+  $('dShow').hidden=false;$('dGrade').hidden=true;
+  const f=$('flip');f.classList.add('nt');f.classList.remove('on');void f.offsetWidth;
+  $('fSide').textContent=TEMAS[c.t];$('fW').textContent=cur.q;
+  $('bSide').textContent=TEMAS[c.t];$('bW').textContent=cur.a;
+  requestAnimationFrame(()=>f.classList.remove('nt'));
+  window.scrollTo(0,0);
+}
+function reveal(){
+  $('flip').classList.toggle('on');
+  if(!revealed){revealed=true;$('dShow').hidden=true;$('dGrade').hidden=false}
+}
+// g: 1 no lo sabía · 2 dudé · 3 lo sabía
+function grade(g){
+  const c=cur.c;const s=st(c.id);const before=s.lvl;
+  s.s++;s.last=Date.now();
+  if(g===1){s.e++;s.lvl=1;s.bad=true;s.dud=false}
+  else if(g===2){s.d++;s.bad=false;s.dud=true}
+  else{s.lvl=Math.min(5,s.lvl+1);s.bad=false;s.dud=false}
+  if(g<3){if(!s.pend.includes(cur.d))s.pend.push(cur.d)}else s.pend=s.pend.filter(x=>x!==cur.d);
+  S.hist.push(g===3);S.hist=S.hist.slice(-20);
+  const r=S.round;r.res.push({id:c.id,d:cur.d,g,sel:sel});r.i++;
+  S.log=S.log.concat([{id:c.id,d:cur.d,g,sel,ts:Date.now()}]).slice(-600);save();
+  return{before,after:s.lvl};
+}
+function rhythm(l){return l<=2?'sale a menudo':l===3?'ritmo medio':'casi dominada'}
+function gradeFlip(g){
+  if(!revealed)return;const {before,after}=grade(g);
+  const lbl={1:'No lo sabías',2:'Dudaste',3:'Lo sabías'}[g];
+  $('gLast').textContent=`Anterior: ${lbl} · nivel ${before} → ${after} · ${rhythm(after)}`;
+  ask();
+}
+function finish(){
+  const r=S.round;const n=r.res.length;const k3=r.res.filter(x=>x.g===3).length,k2=r.res.filter(x=>x.g===2).length,k1=n-k3-k2;
+  const pct=n?Math.round(100*k3/n):0;
+  $('eScore').textContent=`${k3} de ${n} · ${pct} %`;
+  $('eMsg').innerHTML=`<span class="c">${k3} sabidas</span> · <span class="m">${k2} dudadas</span> · <span class="x">${k1} no sabidas</span>. `+(pct>=90?'Dominado: cambia de tema o sube el tamaño.':pct>=70?'Bien. Repasa fallos y dudas antes de seguir.':'Relee esas páginas y repite la ronda.');
+  const f=r.res.filter(x=>x.g<3);
+  $('eFails').innerHTML=f.length?f.map(x=>{const c=byId[x.id];return `<li><b>${esc(c.a)}</b> <span class="${x.g===1?'x':'m'}">· ${x.g===1?'no la sabías':'dudada'}</span><br><span class="c">${esc(c.b)}</span></li>`}).join(''):'<li>Sin fallos ni dudas. 👏</li>';
+  $('bRetry').disabled=!f.length;
+  $('bRetry').onclick=()=>{startRound(shuffle(f.map(x=>({id:x.id,d:x.d}))),'fallos')};
+  S.round=null;save();show('end');
+}
+
+// ---------- falladas y copia ----------
+function fallosJSON(){
+  const f=x=>new Date(x).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const resp=S.log.filter(x=>x.g<3).map(x=>{const c=byId[x.id];return{fecha:f(x.ts),cara_A:c?c.a:x.id,cara_B:c?c.b:'',tema:c?TEMAS[c.t]:'',sentido:x.d==='ab'?'A → B':'B → A',resultado:x.g===1?'no la sabía':'dudada'}});
+  const pend=Object.entries(S.items).filter(([id,s])=>byId[id]&&(s.pend||[]).length).map(([id,s])=>({cara_A:byId[id].a,cara_B:byId[id].b,tema:TEMAS[byId[id].t],pag:byId[id].pg,nivel:s.lvl,veces:s.s,fallos:s.e,dudas:s.d}));
+  return JSON.stringify({juego:'Bioquímica · Tarjetas BIR',version:VERSION,exportado:f(Date.now()),respuestas_registradas:S.log.length,falladas_y_dudadas:resp,pendientes:pend},null,1);
+}
+function flashF(t){const m=$('msgF');m.textContent=t;m.hidden=false;setTimeout(()=>m.hidden=true,5000)}
+$('bCopyF').onclick=()=>{const txt=fallosJSON();const ta=$('fOut');ta.value=txt;
+  const fallback=()=>{ta.hidden=false;ta.focus();ta.select();flashF('Está seleccionado: mantén pulsado y «Copiar».')};
+  try{navigator.clipboard.writeText(txt).then(()=>{ta.hidden=true;flashF('Copiado. Pégalo en el chat con Claude.')},fallback)}catch(e){fallback()}};
+$('bDownF').onclick=()=>{try{const blob=new Blob([fallosJSON()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`bioquimica_falladas_${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();flashF('Si no se ha descargado nada, usa «Copiar falladas».')}catch(e){flashF('Aquí no se puede descargar: usa «Copiar falladas».')}};
+function flash(t){const m=$('msg');m.textContent=t;m.hidden=false;setTimeout(()=>m.hidden=true,4000)}
+$('bExport').onclick=()=>{try{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`bioquimica_progreso_${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();flash('Copia descargada.')}catch(e){flash('No se ha podido descargar aquí. Prueba desde GitHub Pages.')}};
+$('fImport').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const s=migrate(JSON.parse(rd.result));if(!s||!s.prefs||!Array.isArray(s.prefs.temas))throw 0;S=s;save();renderHome();flash('Copia restaurada.')}catch(err){flash('Ese archivo no es una copia de estas tarjetas.')}};rd.readAsText(f);e.target.value=''};
+let resetArm=false;
+$('bReset').onclick=()=>{if(!resetArm){resetArm=true;$('bReset').textContent='Pulsa otra vez para borrar';setTimeout(()=>{resetArm=false;$('bReset').textContent='Borrar progreso'},3500);return}
+  S=blank();save();resetArm=false;$('bReset').textContent='Borrar progreso';renderHome();flash('Progreso borrado.')};
+
+// ---------- eventos ----------
+$('bStart').onclick=()=>startRound(buildRound(),'ronda');
+$('bPend').onclick=()=>startRound(pendRound(),'pendientes');
+$('bResume').onclick=()=>{show('game');ask()};
+$('bShow').onclick=reveal;
+$('flip').onclick=reveal;
+$('g1').onclick=()=>gradeFlip(1);$('g2').onclick=()=>gradeFlip(2);$('g3').onclick=()=>gradeFlip(3);
+$('bQuit').onclick=()=>{show('home');renderHome()};
+$('bHome').onclick=()=>{show('home');renderHome()};
+document.addEventListener('keydown',e=>{if($('game').hidden)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();reveal()}
+  else if(revealed&&/^[1-3]$/.test(e.key))gradeFlip(+e.key);
+});
+renderHome();
+</script>
+</body>
+</html>

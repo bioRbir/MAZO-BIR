@@ -265,9 +265,9 @@ font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
 .calq{font-size:11px;color:#E3CDAE;margin:4px 0 0;text-align:right}
 @media(max-width:700px){.cal .mes{width:104px}.cal{gap:7px}}
 /* sesión: cabecera fina y la pregunta arriba */
-body.sesion .scene svg.sc{display:none!important}
+body.sesion:not(.fs) .scene svg.sc{display:none!important}
 .scene svg.sc-s{display:none;width:100%;height:clamp(58px,6.4vw,74px)}
-body.sesion .scene svg.sc-s{display:block}
+body.sesion:not(.fs) .scene svg.sc-s{display:block}
 body.sesion header{padding-bottom:6px;margin-bottom:10px}
 body.sesion header .wrap{display:none}
 body.sesion header{padding-bottom:0!important}
@@ -1796,7 +1796,7 @@ boot();
  const cur=()=>d.fullscreenElement||d.webkitFullscreenElement;
  if(!b||!req||!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return;
  b.hidden=false;
- const sync=()=>{const on=!!cur();b.classList.toggle("on",on);const t=on?"Salir de pantalla completa":"Pantalla completa";b.title=t;b.setAttribute("aria-label",t)};
+ const sync=()=>{const on=!!cur();b.classList.toggle("on",on);d.body.classList.toggle("fs",on);const t=on?"Salir de pantalla completa":"Pantalla completa";b.title=t;b.setAttribute("aria-label",t)};
  b.addEventListener("click",()=>{try{const r=cur()?exit.call(d):req.call(e);if(r&&r.catch)r.catch(()=>{})}catch(_){}});
  d.addEventListener("fullscreenchange",sync);d.addEventListener("webkitfullscreenchange",sync);sync();
 })();

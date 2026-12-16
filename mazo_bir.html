@@ -1318,7 +1318,7 @@ function grade(g){
   if(g>=2&&!C.rl)C.ult=prev;else if(g===1)C.ult=0;
   if(g===1)C.rc=0;else if(!C.rl)C.rc=racha(C)+1;
   const iv=schedule(C,g);
-  C.seen=(C.seen||0)+1;C.ug=g;   // último botón pulsado (16-dic: Fácil acelera la promoción)
+  C.seen=(C.seen||0)+1;C.ug=g;C.vis=iso(today());   // último botón pulsado (16-dic: Fácil acelera la promoción)
   if(C.cmb){if(C.cmbAprob){if(g>=3)C.aprob=C.cmbAprob;delete C.cmbAprob}delete C.cmb}
   const dr=dayRec();
   if(!dr.ids[id]){dr.ids[id]=1;const lg=logHoy();
@@ -1525,7 +1525,12 @@ function promoList(){const m=modoFinal();
   if(m==='final')return DATA.filter(q=>{const c=S.cards[q.id];return q.tipo!=='ficha'&&c&&(c.reps||c.lapses)&&!c.aprob&&!c.lect&&!c.susp&&!c.fin});
   if(m==='retry')return DATA.filter(q=>{const c=S.cards[q.id];return q.tipo!=='ficha'&&c&&c.ffin&&!c.aprob&&!c.susp&&!c.fin2});
   if(m)return [];
-  return DATA.filter(q=>promo(q,S.cards[q.id]))}
+  return DATA.filter(q=>{const c=S.cards[q.id];return promo(q,c)&&diasSinVer(c)>=3})}
+// (16-dic) una promocionada no entra al examen de salida hasta 3 días después de verla en el repaso.
+// Día del último repaso: el guardado (vis) o, en las antiguas, la fecha prevista menos el intervalo.
+function diasSinVer(c){if(!c)return 99;let v=c.vis;
+  if(!v&&c.due&&c.iv!=null)v=iso(addDays(new Date(c.due+'T00:00:00'),-(c.iv||0)));
+  return v?-daysTo(v):99}
 function salNom(){const m=modoFinal();return m==='final'?'Examen final':m==='retry'?'Último intento':'Examen de salida'}
 let SAL=null;
 function mezcla(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

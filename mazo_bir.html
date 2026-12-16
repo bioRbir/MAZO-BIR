@@ -1295,7 +1295,7 @@ function showGrades(){
   const c=S.cards[cur.id]||{ef:2.5,iv:0,reps:0};
   const prev=['','','',''];
   // (16-dic) aviso «🎓 promociona» en el botón que mandaría la tarjeta al examen de salida
-  const promoSi=g=>{if(free||g<2||!cur||cur.tipo==='ficha')return false;const t=JSON.parse(JSON.stringify(c));
+  const promoSi=g=>{if(free||g<2||!cur||cur.tipo==='ficha')return false;const t=JSON.parse(JSON.stringify(c));t.dfa=dif(t);
     if(!(t.rl&&g===2))t.dif=Math.min(6,Math.max(0,dif(t)+DIF[g-1]));if(!t.rl)t.ult=t.iv||0;
     t.rc=t.rl?racha(c):racha(c)+1;schedule(t,g);t.seen=(t.seen||0)+1;t.ug=g;return promo(cur,t)};
   const sim=g=>{const t=JSON.parse(JSON.stringify(c));const v=schedule(t,g);return (v?(v===1?'1 día':v+' días'):'ahora')+(promoSi(g)?' · 🎓 promociona':'')};
@@ -1313,6 +1313,7 @@ function grade(g){
   if(C.pt==null)C.pt=primera?0:pts(C);   // las nuevas nacen con 0 puntos (antes caían al cálculo antiguo: −2 por fallo)
   if(!(primera&&g===1))C.pt=Math.max(-2,pts(C)+PTS[g-1]);
   // el Difícil de la repetición en la misma sesión tras «Otra vez» es parte del mismo fallo: no suma rojo
+  C.dfa=dif(C);   // color ANTES de este botón (16-dic: la vía rápida de Fácil exige que no viniera naranja ni roja)
   if(!(C.rl&&g===2))C.dif=Math.min(6,Math.max(0,dif(C)+DIF[g-1]));
   if(g>=2&&!C.rl)C.ult=prev;else if(g===1)C.ult=0;
   if(g===1)C.rc=0;else if(!C.rl)C.rc=racha(C)+1;
@@ -1516,7 +1517,7 @@ function drawSimDet(){
 function promo(q,c){if(!(q&&c&&q.tipo!=='ficha'&&!c.aprob&&!c.lect&&!c.susp&&dif(c)===0))return false;
   if(q.rent==='baja'&&(c.seen||0)>=2&&racha(c)>=1)return true;
   // (16-dic) Fácil en el último repaso = «me la sé de sobra»: bastan 3 vistas y los 2 últimos repasos acertados
-  if(c.ug===4&&(c.seen||0)>=3&&racha(c)>=2)return true;
+  if(c.ug===4&&!(c.dfa>0)&&(c.seen||0)>=3&&racha(c)>=2)return true;
   if((c.seen||0)<4)return false;
   return (c.ult||0)>=12||(limit()<=30&&racha(c)>=3)}
 // En el examen final la lista son TODAS las que siguen en el mazo; el viernes, solo las falladas en el final.

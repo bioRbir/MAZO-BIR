@@ -1537,6 +1537,7 @@ function salFicha(q){const c=S.cards[q.id];if(!c)return '';
     '✓ '+r+(r===1?' acierto seguido':' aciertos seguidos'),
     '⏱ último acierto tras '+u+(u===1?' día':' días')+' sin verla'];
   if(col)it.push('● '+col);
+  if(q.rent)it.unshift('★ rentabilidad '+q.rent);
   if(q.desde)it.push('📅 en el mazo desde el '+fd(q.desde));
   return '<p class="hint" style="margin:4px 0 10px;line-height:1.6">'+it.join(' · ')+'</p>'}
 function salDraw(){

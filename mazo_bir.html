@@ -944,6 +944,8 @@ function congelar(){
   S.frz={last:t,n:((S.frz&&S.frz.n)||0)+1};S.ses=null;
   const lg=logHoy();lg.frz=1;save();drawHome();if(view==='stats')drawStats();
 }
+// (16-dic) tarjetas aprobadas hoy (por el botón o en el examen de salida)
+function aprobHoy(){const t=iso(today()),L=[];for(const k in S.cards){const c=S.cards[k];if(c&&c.aprob===t)L.push(c)}return L}
 function drawHome(){
   drawScope();drawBlq();drawFlt();drawCal();
   const d=daysTo(S.cfg.exam);
@@ -970,7 +972,8 @@ function drawHome(){
     gf.textContent='Repaso libre \u00b7 '+psel+' tarjetas'}
   else gf.classList.add('hide');
   const dr=dayRec();
-  const hechoHoy=(dr.nw||dr.rv)?('Hoy llevas '+dr.nw+' nuevas y '+dr.rv+' repasos. '):'';
+  const apH=aprobHoy().length;
+  const hechoHoy=((dr.nw||dr.rv)?('Hoy llevas '+dr.nw+' nuevas y '+dr.rv+' repasos. '):'')+(apH?('Hoy has sacado del mazo '+apH+(apH===1?' tarjeta. ':' tarjetas. ')):'');
   let aviso='';
   if(S.cfg.scope==='nuevo'){const td=iso(today());
     const oc=DATA.filter(q=>{const c=S.cards[q.id];return c&&c.due<=td}).length;
@@ -985,14 +988,20 @@ function drawHome(){
   const mx=Math.max(1,...cnt);
   document.getElementById('fc').innerHTML=cnt.map(v=>
     '<i style="height:'+(v?Math.round(26+74*Math.pow(v/mx,0.5)):0)+'%" title="'+v+'"></i>').join('');
-  document.getElementById('fclab').innerHTML=cnt.map((v,k)=>'<span>'+(k?v:'hoy '+v)+'</span>').join('');
+  // (16-dic) cuántas has quitado de cada día aprobándolas hoy (las atrasadas cuentan en «hoy»)
+  const quit=cnt.map(()=>0);aprobHoy().forEach(c=>{if(!c.apDue)return;const k=Math.max(0,daysTo(c.apDue));if(k<7)quit[k]++});
+  document.getElementById('fclab').innerHTML=cnt.map((v,k)=>'<span>'+(k?v:'hoy '+v)+(quit[k]?'<br><small style="color:#4f8a5b">−'+quit[k]+'</small>':'')+'</span>').join('');
   const nxt=cnt.reduce((a,b)=>a+b,0);
-  document.getElementById('fchint').textContent=nxt?('En total '+nxt+' repasos programados esta semana.'):'Sin repasos programados aún.';
+  const qt=quit.reduce((a,b)=>a+b,0);
+  document.getElementById('fchint').textContent=(nxt?('En total '+nxt+' repasos programados esta semana.'):'Sin repasos programados aún.')+(qt?(' Hoy has quitado '+qt+' (en verde, de qué día).'):'');
   const st={nuevas:newCards().length,aprendiendo:0,jóvenes:0,maduras:0};
   pool().forEach(q=>{const c=S.cards[q.id];if(!c)return;
     if((c.reps||0)<3)st.aprendiendo++;else if(c.iv<21)st['jóvenes']++;else st.maduras++});
   let na=0,nlt=0;for(const k in S.cards){const c=S.cards[k];if(c&&c.aprob)na++;if(c&&c.lect)nlt++}
-  st.aprobadas=na;st['en lectura']=nlt;
+  st.aprobadas=na;
+  const apH2=aprobHoy().length;if(apH2)st['aprobadas hoy']=apH2;
+  st['quedan por aprobar']=DATA.filter(q=>{const c=S.cards[q.id];return q.tipo!=='ficha'&&!(c&&(c.aprob||c.susp))}).length;
+  st['en lectura']=nlt;
   document.getElementById('deckstate').innerHTML=Object.keys(st).map(k=>
     '<tr><td>'+k.charAt(0).toUpperCase()+k.slice(1)+'</td><td>'+st[k]+'</td></tr>').join('');
   const cc={roja:0,naranja:0,amarilla:0,verde:0},colhex={roja:'#b8433a',naranja:'#d9822b',amarilla:'#e2c044',verde:'#4f8a5b'};
@@ -1348,9 +1357,9 @@ function ofrecerAprob(c){
 function aviso(t){const d=document.createElement('div');d.className='okcopia';d.textContent=t;
   document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function aprobar(){const id=cur.id,c=S.cards[id];if(!c)return;
-  c.aprob=iso(today());queue=queue.filter(q=>q.id!==id);save();
+  c.apDue=c.due;c.aprob=iso(today());queue=queue.filter(q=>q.id!==id);save();
   aviso('Aprobada. Sale del repaso; la tienes en Datos.');nextCard()}
-function aprobarId(id){const c=S.cards[id];if(!c)return;c.aprob=iso(today());save();drawStats();drawHome()}
+function aprobarId(id){const c=S.cards[id];if(!c)return;c.apDue=c.due;c.aprob=iso(today());save();drawStats();drawHome()}
 function devolver(id){const c=S.cards[id];if(!c)return;
   delete c.aprob;delete c.lect;delete c.ldue;c.ult=0;
   c.due=iso(addDays(today(),1));save();drawStats();drawHome()}
@@ -1592,7 +1601,7 @@ function salAns(k){
   if(SAL.step!==1)return;const q=salQ(),id=q.id,c=S.cards[id];if(!c)return;
   SAL.pick=k;SAL.step=2;const t=iso(today());
   const mf=modoFinal();if(mf==='final')c.fin=t;if(mf==='retry')c.fin2=t;
-  if(k===q.correcta){c.aprob=t;c.salida=t;SAL.ok.push(id)}
+  if(k===q.correcta){c.apDue=c.due;c.aprob=t;c.salida=t;SAL.ok.push(id)}
   else{c.dif=Math.max(2,dif(c));c.ult=0;c.ok=0;c.rc=0;c.fv=fv(c)+1;c.lapses=(c.lapses||0)+1;
     c.ef=Math.max(1.3,(c.ef||2.5)-0.2);c.iv=Math.max(1,Math.round((c.iv||2)/4));c.due=iso(addDays(today(),1));
     if(mf==='final'){c.ffin=1;c.due=exDia(-4)}else if(mf==='retry')c.due=S.cfg.exam;

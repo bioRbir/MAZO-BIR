@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mazo BIR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#4A3121">
 <style>
 :root{--navy:#6B4A31;--navy2:#B07C43;--green:#4B7A54;--greenbg:#E9F0E3;--red:#B0523F;--redbg:#FAEAE3;
 --bluebg:#F2EADA;--bluetxt:#6B4A31;--bg:#F5EBDA;--card:#FFFBF3;--tile:#FAF2E4;--line:#E2D0B6;--muted:#8B7A66;--txt:#3A2E24;
@@ -506,7 +510,16 @@ const TAGS={1:{lab:'No lo sabía',c:'--t1'},2:{lab:'Se me fue',c:'--t2'},
 const KEY='bir_mazo_v2';
 const DEF={cards:{},paper:{},day:{d:'',nw:0,rv:0,ids:{}},cfg:{nw:15,rv:40,exam:'2027-01-23',scope:'todo',bloque:'',ttsRate:1,chat:''},ses:null,log:{}};
 let S=DEF;
-try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign({},DEF,JSON.parse(raw))}catch(e){}
+// VARIAS VENTANAS (17-dic): cada ventana guarda el progreso entero, así que una vieja podía pisar lo hecho en otra.
+// VISTO = lo último que esta ventana leyó o escribió. Si lo guardado ya no es eso, otra ventana ha avanzado:
+// esta no escribe encima, se recarga y sigue con lo más nuevo.
+let VISTO=null,VIEJA=false;
+function otraVentana(){try{const r=localStorage.getItem(KEY);return r!==null&&VISTO!==null&&r!==VISTO}catch(e){return false}}
+function ponerAlDia(){if(VIEJA)return;VIEJA=true;location.reload()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&otraVentana())ponerAlDia()});
+window.addEventListener('focus',()=>{if(otraVentana())ponerAlDia()});
+window.addEventListener('pageshow',()=>{if(otraVentana())ponerAlDia()});
+try{const raw=localStorage.getItem(KEY);VISTO=raw;if(raw)S=Object.assign({},DEF,JSON.parse(raw))}catch(e){}
 S.cards=S.cards||{};S.paper=S.paper||{};S.log=S.log||{};S.cfg=Object.assign({},DEF.cfg,S.cfg||{});
 S.day=Object.assign({d:'',nw:0,rv:0,ids:{}},S.day||{});S.day.ids=S.day.ids||{};
 // Cards ampliadas con material nuevo: vuelven a estado "nueva" una sola vez.
@@ -547,7 +560,8 @@ S.rw=S.rw||{};
   for(const k in REFRESH){ if(S.rf[k]!==REFRESH[k]){ if(S.cards[k])delete S.cards[k];
     if(S.day&&S.day.ids)delete S.day.ids[k]; S.rf[k]=REFRESH[k]; ch=true; } }
   if(ch)save();})();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(VIEJA)return;if(otraVentana()){ponerAlDia();return}
+  try{const r=JSON.stringify(S);localStorage.setItem(KEY,r);VISTO=r}catch(e){}}
 // Etiquetas N/S/D/T de la corrección: se añaden SOLO las que falten; nunca pisan lo que ya marcaste.
 (function(){const M={N:1,S:2,D:3,T:4};let ch=false;
   DATA.forEach(function(q){if(q.err&&M[q.err]&&!S.paper[q.id]&&!(S.cards[q.id]&&S.cards[q.id].tag)){S.paper[q.id]=M[q.err];ch=true}});

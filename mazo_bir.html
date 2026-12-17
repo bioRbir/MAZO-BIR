@@ -1119,7 +1119,11 @@ function resT(L){let s=0,n=0,sn=0,p=0,a=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){tFuera=Date.now();return}
   if(!tFuera)return;const d=Date.now()-tFuera;tFuera=0;
   if(cardT0)cardT0+=d;if(tRev)tRev+=d;if(tGra)tGra+=d});
+function esAtras(q){const c=S.cards[q.id];return !!(c&&c.due&&c.due<iso(today()))}
+function atrasPrimero(L){return L.filter(esAtras).concat(L.filter(q=>!esAtras(q)))}
 function seguirPausa(x){const p=x.p;
+  // la que estaba en pantalla sigue siendo la primera; detrás, las atrasadas
+  if(p.cur&&x.q[0].id===p.cur)x.q=[x.q[0]].concat(atrasPrimero(x.q.slice(1)));else x.q=atrasPrimero(x.q);
   free=false;lect=false;queue=x.q;total=x.hechas+x.q.length;kind=p.kind||{};
   gcount=p.gcount||{};TIMES=(p.times||[]).slice();
   elapsed=(p.cur&&x.q[0].id===p.cur)?(p.el||0):0;S.pau=null;
@@ -1135,8 +1139,8 @@ function startSession(){
   nw.forEach(q=>kind[q.id]='n');
   rv.forEach(q=>{if(!kind[q.id])kind[q.id]='r'});
   queue=rv.concat(nw);
-  // intercalar: repasos primero pero mezclados
-  queue.sort(()=>Math.random()-0.5);
+  // (17-dic) primero las ATRASADAS, mezcladas entre sí; después las de hoy mezcladas con las nuevas
+  queue=atrasPrimero(mezcla(queue));
   total=queue.length;gcount={};TIMES=[];
   if(!total)return;
   go('sess');document.getElementById('nav').classList.remove('hide');

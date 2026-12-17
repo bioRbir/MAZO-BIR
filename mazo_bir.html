@@ -349,6 +349,7 @@ font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
       <div><b id="dLate">0</b><span>atrasadas</span></div>
     </div>
     <button class="btn-main" id="goStudy" onclick="startSession()">Estudiar</button>
+    <p class="hint hide" id="pauhint"></p>
     <button class="btn-sec hide" id="goFree" onclick="startFree()"></button>
     <button class="btn-sec hide" id="goLect" onclick="startLectura()"></button>
     <button class="btn-sec hide" id="goSal" onclick="startSalida()"></button>
@@ -941,7 +942,7 @@ function congelar(){
   for(const k in S.cards){const c=S.cards[k];if(!c)continue;
     if(c.due&&!c.aprob&&!c.susp){let d=c.due<t?t:c.due;const n=iso(addDays(new Date(d+'T00:00:00'),1));c.due=(n>lim&&d<=lim)?d:n}
     if(c.lect&&c.ldue){let d=c.ldue<t?t:c.ldue;c.ldue=iso(addDays(new Date(d+'T00:00:00'),1))}}
-  S.frz={last:t,n:((S.frz&&S.frz.n)||0)+1};S.ses=null;
+  S.frz={last:t,n:((S.frz&&S.frz.n)||0)+1};S.ses=null;S.pau=null;
   const lg=logHoy();lg.frz=1;save();drawHome();if(view==='stats')drawStats();
 }
 // (16-dic) tarjetas aprobadas hoy (por el botón o en el examen de salida)
@@ -951,13 +952,17 @@ function drawHome(){
   const d=daysTo(S.cfg.exam);
   document.getElementById('hsub').textContent=DATA.length+' tarjetas · '+
     (d>0?'faltan '+d+' días para el examen':'examen pasado');
-  const nw=frzHoy()?0:Math.min(newCards().length,restaN());
-  const rv=Math.min(dueList().length,restaR());
+  let nw=frzHoy()?0:Math.min(newCards().length,restaN());
+  let rv=Math.min(dueList().length,restaR());
+  const pz=pausada(),ph=document.getElementById('pauhint');
+  if(pz){nw=pz.q.filter(q=>!S.cards[q.id]).length;rv=pz.q.length-nw;const md=mediana(pz.p.times);
+    ph.textContent='En pausa: llevas '+pz.hechas+' de '+(pz.hechas+pz.q.length)+(md?' \u00b7 unos '+md+' s por tarjeta':'')+'.';ph.classList.remove('hide')}
+  else ph.classList.add('hide');
   document.getElementById('dNew').textContent=nw;
   document.getElementById('dRev').textContent=rv;
   document.getElementById('dLate').textContent=lateList().length;
   const tot=nw+rv;
-  document.getElementById('goStudy').textContent=tot?('Estudiar · '+tot+' tarjetas'):'Nada pendiente hoy';
+  document.getElementById('goStudy').textContent=tot?((pz?'Seguir':'Estudiar')+' \u00b7 '+tot+' tarjetas'):'Nada pendiente hoy';
   document.getElementById('goStudy').disabled=!tot;
   const fz=document.getElementById('goFrz');
   if(frzHoy()){fz.textContent='\u2744 Hoy está congelado · descansa, mañana sigues';fz.disabled=true}
@@ -1087,10 +1092,31 @@ function cerrarRef(){document.getElementById('refbg').classList.add('hide')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarRef()});
 // ---- sesión ----
 let queue=[],cur=null,total=0,stepAns=false,stepTag=false,gcount={},TIMES=[],cardT0=0;
+// PAUSA DE VERDAD (17-dic, petición suya): «Pausar y salir» guarda la sesión de Estudiar (S.pau): la cola, por dónde
+// va la barra, los botones pulsados y el tiempo de cada tarjeta. Al volver el MISMO día y con los MISMOS filtros y
+// cupos sigue donde estaba; si cambia algo, o es otro día, empieza una sesión nueva. No toca el progreso.
+let graded=false,elapsed=0;   // graded: la tarjeta de pantalla ya tiene botón pulsado; elapsed: ms gastados antes de pausar
+function pauClave(){const c=S.cfg;return JSON.stringify([c.scope||'todo',c.bloque||'',c.rent||'',c.col||'',c.nw,c.rv])}
+function pauPend(id){const c=S.cards[id];return !c||(!c.susp&&!c.aprob&&!c.lect&&!!c.due&&c.due<=iso(today()))}
+// Devuelve la sesión en pausa lista para seguir, o null. Si alguna pendiente salió del repaso mientras tanto
+// (aprobada, pausada…), se quita de la cola y del total: las ya hechas siguen contando.
+function pausada(){const p=S.pau;
+  if(!p||p.d!==iso(today())||p.k!==pauClave()||frzHoy()||modoFinal()!==(p.m||''))return null;
+  const by={};DATA.forEach(q=>by[q.id]=q);
+  const q=(p.ids||[]).filter(i=>by[i]&&pauPend(i)).map(i=>by[i]);
+  if(!q.length)return null;
+  return {q:q,hechas:Math.max(0,p.total-p.ids.length),p:p}}
+function mediana(L){const T=(L||[]).slice().sort((a,b)=>a-b);return T.length?Math.round(T[Math.floor(T.length/2)]):0}
+function seguirPausa(x){const p=x.p;
+  free=false;lect=false;queue=x.q;total=x.hechas+x.q.length;kind=p.kind||{};
+  gcount=p.gcount||{};TIMES=(p.times||[]).slice();
+  elapsed=(p.cur&&x.q[0].id===p.cur)?(p.el||0):0;S.pau=null;
+  go('sess');document.getElementById('nav').classList.remove('hide');nextCard()}
 let free=false;
 let kind={};
 function startSession(){
-  free=false;lect=false;
+  const enPau=pausada();if(enPau)return seguirPausa(enPau);
+  free=false;lect=false;S.pau=null;elapsed=0;
   const nw=frzHoy()?[]:ordenNuevas(newCards()).slice(0,restaN());
   const rv=dueList().slice(0,restaR());
   kind={};
@@ -1109,14 +1135,14 @@ function lectEnFiltro(){if(S.cfg.scope!=='ficha')return [];const b=S.cfg.bloque|
 function startFree(){
   const L=pool().concat(lectEnFiltro());
   if(!L.length)return;
-  free=true;lect=false;kind={};gcount={};TIMES=[];
+  free=true;lect=false;kind={};gcount={};TIMES=[];elapsed=0;
   queue=L.sort(()=>Math.random()-0.5);total=queue.length;
   go('sess');document.getElementById('nav').classList.remove('hide');
   nextCard();
 }
 function sesSave(){
   if(view==='sess'&&cur)S.ses={ids:queue.map(q=>q.id),cur:cur.id,free:free,lect:lect,
-    total:total,kind:kind,gcount:gcount};
+    total:total,kind:kind,gcount:gcount,times:TIMES.map(x=>Math.round(x*10)/10),g:graded?1:0};
   else S.ses=null;
   save();
 }
@@ -1124,7 +1150,7 @@ function nextCard(){
   if(!queue.length){if(free){free=false;lect=false;document.getElementById('nav').classList.add('hide');go('home');return}
     finish();return}
   ttsStop();
-  cur=queue.shift();stepAns=false;stepTag=false;cardT0=Date.now();
+  cur=queue.shift();stepAns=false;stepTag=false;graded=false;cardT0=Date.now()-elapsed;elapsed=0;
   const c=card(cur.id),isNew=!c;
   document.getElementById('prog').style.width=((total-queue.length-1)/total*100)+'%';
   document.getElementById('pos').textContent=(total-queue.length)+' de '+total;
@@ -1336,6 +1362,7 @@ function grade(g){
   save();
   if(g===1)queue.push(cur);
   if(cardT0&&cur.tipo!=='ficha'){const dt=(Date.now()-cardT0)/1000;if(dt<180)TIMES.push(dt)}
+  graded=true;sesSave();   // si se cierra o se pausa leyendo la justificación, esta tarjeta ya no se repite
   // Otra vez / Difícil: se abre la justificación completa y se lee UNA vez antes de seguir
   if(g<=2&&abrirJust()){document.getElementById('navin').innerHTML=
     '<p class="hint" style="margin:0 0 8px;text-align:center">Léela una vez y sigue: va a volver pronto.</p>'+
@@ -1371,21 +1398,26 @@ function aLectura(){if(!cur)return;const id=cur.id;
 function lectHoy(){const t=iso(today());return DATA.filter(q=>{const c=S.cards[q.id];return c&&c.lect&&c.ldue<=t})}
 let lect=false;
 function startLectura(){const L=lectHoy();if(!L.length)return;
-  free=true;lect=true;kind={};gcount={};TIMES=[];queue=L.slice();total=queue.length;
+  free=true;lect=true;kind={};gcount={};TIMES=[];elapsed=0;queue=L.slice();total=queue.length;
   go('sess');document.getElementById('nav').classList.remove('hide');nextCard()}
 function leida(){const c=S.cards[cur.id];if(c){c.ldue=iso(addDays(today(),21));save()}nextCard()}
 function pauseSession(){
   ttsStop();
+  if(!free&&cur){
+    if(graded&&!queue.length){document.getElementById('nav').classList.add('hide');finish();return}
+    S.pau={d:iso(today()),k:pauClave(),m:modoFinal(),ids:(graded?[]:[cur.id]).concat(queue.map(q=>q.id)),
+      cur:graded?'':cur.id,el:graded?0:Math.max(0,Date.now()-cardT0),total:total,kind:kind,gcount:gcount,
+      times:TIMES.map(x=>Math.round(x*10)/10)}}
   free=false;lect=false;queue=[];cur=null;S.ses=null;save();
   document.getElementById('nav').classList.add('hide');
   go('home');
 }
 function finish(){
-  S.ses=null;save();
+  S.ses=null;S.pau=null;save();
   go('done');
   const n=Object.values(gcount).reduce((a,b)=>a+b,0);
   document.getElementById('dnum').textContent=n;
-  const T=TIMES.slice().sort((a,b)=>a-b),md=T.length?Math.round(T[Math.floor(T.length/2)]):0;
+  const md=mediana(TIMES);
   document.getElementById('dsub').textContent='tarjetas repasadas'+(md?' \u00b7 unos '+md+' s por tarjeta':'');
   const lab={1:'Otra vez',2:'Difícil',3:'Bien',4:'Fácil'},col={1:'--red',2:'--t2',3:'--navy2',4:'--green'};
   document.getElementById('dstats').innerHTML=[1,2,3,4].filter(k=>gcount[k]).map(k=>{
@@ -1814,8 +1846,8 @@ function boot(){
     const c=by[s.cur];
     if(c){
       queue=(s.ids||[]).map(i=>by[i]).filter(Boolean);
-      queue.unshift(c);
-      free=!!s.free;lect=!!s.lect;total=s.total||queue.length;kind=s.kind||{};gcount=s.gcount||{};
+      if(!s.g)queue.unshift(c);   // ya contestada: no se repite
+      free=!!s.free;lect=!!s.lect;total=s.total||queue.length;kind=s.kind||{};gcount=s.gcount||{};TIMES=(s.times||[]).slice();
       go('sess');document.getElementById('nav').classList.remove('hide');
       nextCard();return;
     }
